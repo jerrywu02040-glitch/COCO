@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LINE 群組快分帳 - Lightsplit 風格一鍵分帳</title>
+  <style>
+    :root {
+      --line-green: #0284C7;
+      --line-green-dark: #0369A1;
+      --line-mint-soft: #E0F2FE;
+      --bg-page: #F0F6FA;
+      --bg-card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-sub: #475569;
+      --text-muted: #94A3B8;
+      --border-light: #DBE7F0;
+      --danger: #EF4444;
+      --danger-soft: #FEF2F2;
+      --shadow-sm: 0 2px 8px rgba(2, 132, 199, 0.06);
+      --shadow-md: 0 6px 20px rgba(2, 132, 199, 0.10);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 40px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* ==================== 頂部海洋藍橫幅 ==================== */
+    .app-header {
+      background: linear-gradient(135deg, #0EA5E9 0%, #0369A1 100%);
+      color: #FFFFFF;
+      padding: 18px 16px 22px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+    }
+
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .header-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .liff-badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-header-member {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .btn-header-member:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-header-deposit {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 251, 235, 0.22);
+      border: 1px solid rgba(253, 230, 138, 0.55);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .btn-header-deposit:hover {
+      background: rgba(255, 251, 235, 0.34);
+    }
+
+    .currency-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: #FFFFFF;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .currency-pill select {
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .currency-pill select option {
+      color: var(--text-main);
+      background: #FFFFFF;
+    }
+
+    .rate-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+
+    .rate-live-pill:hover {
+      background: #F8FAFC;
+    }
+
+    .rate-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--line-green);
+      display: inline-block;
+    }
+
+    .viewer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .viewer-pill select {
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .viewer-pill select option {
+      color: var(--text-main);
+      background: #FFFFFF;
+    }
+
+    .btn-reset-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #FFFFFF;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-reset-header:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* 帳本摘要玻璃卡片 */
+    .ledger-banner {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ledger-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .ledger-name {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .ledger-sub {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-top: 3px;
+    }
+
+    .ledger-total-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .ledger-total-label {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .ledger-total-amount {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    /* ==================== 分頁導覽列 ==================== */
+    .tab-bar-wrapper {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .tab-bar {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--line-green-dark);
+      border-bottom-color: var(--line-green);
+    }
+
+    /* ==================== 主內容容器 ==================== */
+    .main-container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* 工具列與篩選膠囊 */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-pill.active {
+      background: var(--line-green);
+      border-color: var(--line-green);
+      color: #FFFFFF;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-outline {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-outline:hover {
+      background: #F8FAFC;
+    }
+
+    .btn-green {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--line-green);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-green:hover {
+      background: var(--line-green-dark);
+    }
+
+    /* ==================== 消費明細卡片 ==================== */
+    .expense-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .expense-card.is-deposit {
+      border-left: 4px solid #F59E0B;
+    }
+
+    .expense-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .expense-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .cat-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--line-mint-soft);
+      border: 1px solid #BAE6FD;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .cat-icon-box.deposit-box {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+    }
+
+    .expense-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .expense-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .payer-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .avatar-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .split-badge {
+      background: #F1F5F9;
+      color: var(--text-sub);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .expense-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .expense-price {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .status-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-tag.lend {
+      background: var(--line-mint-soft);
+      color: var(--line-green-dark);
+    }
+
+    .status-tag.owe {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .status-tag.neutral {
+      background: #F1F5F9;
+      color: var(--text-sub);
+    }
+
+    .expense-card-bottom {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .split-detail-text {
+      line-height: 1.45;
+    }
+
+    .btn-delete-text {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-delete-text:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    /* 空白引導狀態 */
+    .empty-guide-card {
+      background: #FFFFFF;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: var(--radius-lg);
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .empty-guide-icon {
+      font-size: 38px;
+      margin-bottom: 10px;
+    }
+
+    .empty-guide-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .empty-guide-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 18px;
+    }
+
+    .empty-guide-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* ==================== 表單卡片（新增消費 & 結算） ==================== */
+    .card {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      color: var(--text-main);
+      background: #FFFFFF;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus, .select-input:focus, .textarea-input:focus {
+      border-color: var(--line-green);
+    }
+
+    .member-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .member-chip.is-viewer {
+      background: var(--line-mint-soft);
+      border-color: var(--line-green);
+      color: var(--line-green-dark);
+    }
+
+    .member-chip button {
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 0 2px;
+    }
+
+    .member-chip button:hover {
+      color: var(--danger);
+    }
+
+    .participant-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .participant-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-light);
+      background: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .participant-pill.active {
+      background: var(--line-mint-soft);
+      border-color: var(--line-green);
+      color: var(--line-green-dark);
+    }
+
+    .participant-pill input {
+      accent-color: var(--line-green);
+    }
+
+    .custom-split-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .custom-split-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+    }
+
+    .custom-split-row input {
+      width: 120px;
+      text-align: right;
+    }
+
+    /* ==================== 結算頁面 ==================== */
+    .viewer-paid-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--line-mint-soft);
+      border: 1.5px solid #7DD3FC;
+    }
+
+    .viewer-paid-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .viewer-paid-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .viewer-paid-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .viewer-paid-total {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--line-green-dark);
+      flex-shrink: 0;
+    }
+
+    .settle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--line-mint-soft);
+      border: 1px solid #BAE6FD;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    .settle-users {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .settle-arrow {
+      background: #FFFFFF;
+      color: var(--line-green-dark);
+      border: 1px solid #7DD3FC;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+    }
+
+    .settle-amount {
+      font-size: 18px;
+      color: var(--line-green-dark);
+    }
+
+    /* ==================== 彈窗 Modal ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 420px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .modal-err {
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 20px;
+      margin-top: 6px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-danger-solid {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* ==================== Toast 提示 ==================== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1E242B;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部綠色橫幅 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top-row">
+        <div class="brand-area">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>
+            </svg>
+          </div>
+          <span class="brand-title">LINE 快分帳</span>
+          <span class="liff-badge">LIFF 預備模式</span>
+        </div>
+
+        <div class="header-controls">
+          <button type="button" id="btnHeaderAddMember" class="btn-header-member" title="新增或管理群組成員">
+            <span>+ 成員</span>
+          </button>
+          <div class="currency-pill" title="切換顯示幣值">
+            <select id="currencySelect" aria-label="切換顯示幣值">
+              <option value="TWD">🇹🇼 台幣</option>
+              <option value="JPY">🇯🇵 日幣</option>
+            </select>
+          </div>
+          <button type="button" id="btnHeaderDeposit" class="btn-header-deposit" title="記錄成員預先儲值給保管人，後續消費自動抵銷">
+            <span>💰 預先儲值</span>
+          </button>
+          <div class="viewer-pill">
+            <span>視角：</span>
+            <select id="viewerSelect" aria-label="切換成員視角"></select>
+          </div>
+          <button type="button" id="btnResetTrigger" class="btn-reset-header" title="輸入密碼 1111 完全清空所有成員與消費明細">
+            <span>↻ 一鍵復歸</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ledger-banner">
+        <div>
+          <div class="ledger-title-row" id="editGroupNameTrigger" title="點擊修改帳本名稱">
+            <span class="ledger-name" id="groupNameText">群組共用帳本</span>
+            <span style="font-size:14px;opacity:0.85;">✎</span>
+          </div>
+          <div class="ledger-sub" id="memberSummarySub">尚無成員，請先新增成員開始記帳</div>
+        </div>
+        <div class="ledger-total-box">
+          <div class="ledger-total-label">群組總支出</div>
+          <div class="ledger-total-amount" id="totalExpenseDisplay">$0</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 分頁切換導覽 -->
+  <nav class="tab-bar-wrapper" aria-label="功能分頁">
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" data-tab="expenses">📋 消費明細</button>
+      <button type="button" class="tab-btn" data-tab="add">➕ 新增消費</button>
+      <button type="button" class="tab-btn" data-tab="settle">✨ 一鍵結算 &amp; LINE 分享</button>
+    </div>
+  </nav>
+
+  <!-- 主內容區 -->
+  <main class="main-container">
+    <!-- 分頁一：消費明細 -->
+    <section id="panel-expenses" class="tab-panel active">
+      <div class="toolbar-row">
+        <div id="categoryFilters" class="filter-group"></div>
+        <div class="toolbar-actions">
+          <button type="button" id="btnLiveRate" class="rate-live-pill" title="點擊重新抓取即時匯率">
+            <span class="rate-live-dot"></span>
+            <span id="liveRateText">讀取匯率中...</span>
+          </button>
+          <button type="button" id="btnQuickAddExpense" class="btn-green">+ 記一筆</button>
+        </div>
+      </div>
+      <div id="expenseListContainer"></div>
+    </section>
+
+    <!-- 分頁二：新增消費 -->
+    <section id="panel-add" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span id="addFormCardTitle" class="card-title">➕ 記一筆新消費</span>
+          <button type="button" id="btnCancelEditExpense" class="btn-outline" style="display:none;font-size:12px;padding:4px 10px;">取消編輯</button>
+        </div>
+        <form id="addExpenseForm">
+          <div class="form-grid-2">
+            <div>
+              <label for="expenseTitleInput" class="form-label">消費項目名稱</label>
+              <input type="text" id="expenseTitleInput" class="text-input" placeholder="例如：火鍋、計程車、住宿" required />
+            </div>
+            <div>
+              <label id="expenseAmountLabel" for="expenseAmountInput" class="form-label">消費金額（台幣 NT$）</label>
+              <input type="number" id="expenseAmountInput" class="text-input" min="1" step="1" placeholder="輸入金額" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label for="expenseCategorySelect" class="form-label">消費類別</label>
+              <select id="expenseCategorySelect" class="select-input">
+                <option value="food">🍜 餐飲</option>
+                <option value="transport">🚗 交通</option>
+                <option value="stay">🏨 住宿</option>
+                <option value="fun">🎫 娛樂</option>
+              </select>
+            </div>
+            <div>
+              <label for="expenseDateTimeInput" class="form-label">
+                消費日期時間（自動偵測）
+                <button type="button" id="btnRefreshDateTime" style="margin-left:6px;font-size:12px;color:var(--line-green-dark);font-weight:700;">↻ 更新為現在時間</button>
+              </label>
+              <input type="datetime-local" id="expenseDateTimeInput" class="text-input" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <label for="expensePayerSelect" class="form-label" style="margin-bottom:0;">誰先付錢</label>
+                <div style="display:inline-flex;background:#F1F5F9;border-radius:999px;padding:2px;font-size:12px;">
+                  <button type="button" id="btnPayerModeSingle" style="padding:2px 10px;border-radius:999px;font-weight:700;background:#FFFFFF;color:var(--line-green-dark);box-shadow:0 1px 2px rgba(0,0,0,0.08);">單人</button>
+                  <button type="button" id="btnPayerModeMulti" style="padding:2px 10px;border-radius:999px;font-weight:700;color:var(--text-sub);">多人共同付</button>
+                </div>
+              </div>
+              <select id="expensePayerSelect" class="select-input"></select>
+              <div id="multiPayerArea" class="custom-split-box" style="display:none;margin-top:0;"></div>
+            </div>
+            <div>
+              <label for="splitModeSelect" class="form-label">分帳方式</label>
+              <select id="splitModeSelect" class="select-input">
+                <option value="equal">一鍵均分（自動處理尾差）</option>
+                <option value="custom">自訂金額</option>
+                <option value="shares">份數比例</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label class="form-label">參與分攤成員</label>
+            <div id="participantCheckboxes" class="participant-grid"></div>
+            <div id="customSplitArea" class="custom-split-box" style="display:none;"></div>
+          </div>
+
+          <button type="submit" id="btnSubmitExpense" class="btn-green" style="width:100%;padding:12px;font-size:15px;">
+            ✓ 儲存這筆消費
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 分頁三：一鍵結算 & LINE 分享 -->
+    <section id="panel-settle" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📊 目前視角累積消費總金額</span>
+        </div>
+        <div id="viewerPaidSummaryBanner"></div>
+      </div>
+
+      <div id="depositStatusCard" class="card" style="display:none;">
+        <div class="card-header">
+          <span class="card-title">💰 預先儲值抵銷明細</span>
+          <button type="button" id="btnSettleAddDeposit" class="btn-outline" style="font-size:12px;padding:5px 10px;">+ 新增儲值</button>
+        </div>
+        <div id="depositStatusList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span id="settleCardTitle" class="card-title">💸 我該付錢給誰（兩兩互抵）</span>
+          <span id="settleCountBadge" class="status-tag lend">0 筆待付</span>
+        </div>
+        <div id="settleListContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💬 LINE 群組結算報告</span>
+          <button type="button" id="btnCopyLineReport" class="btn-green">📋 一鍵複製報告</button>
+        </div>
+        <textarea id="lineReportTextarea" class="textarea-input" rows="8" readonly></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 彈窗 1：一鍵復歸（密碼 1111 完全清空） ==================== -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-dialog">
+      <div id="resetModalTitle" class="modal-title" style="color:var(--danger);">↻ 一鍵復歸：完全清空所有明細</div>
+      <p class="modal-desc">
+        此操作將<strong>完全清空所有成員與消費明細</strong>（不會載入任何預設範例），請輸入復歸密碼確認：
+      </p>
+      <input type="password" id="resetPwdInput" class="text-input" placeholder="請輸入復歸密碼" autocomplete="off" />
+      <div id="resetErrText" class="modal-err"></div>
+      <div class="modal-footer">
+        <button type="button" id="btnCancelReset" class="btn-outline">取消</button>
+        <button type="button" id="btnConfirmReset" class="btn-danger-solid">確認完全清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：修改帳本名稱 ==================== -->
+  <div id="groupNameModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="groupNameModalTitle">
+    <div class="modal-dialog">
+      <div id="groupNameModalTitle" class="modal-title">✎ 修改帳本名稱</div>
+      <p class="modal-desc">輸入這次旅遊或聚餐的帳本名稱（例如：沖繩五天四夜、週五火鍋局）：</p>
+      <input type="text" id="groupNameInput" class="text-input" maxlength="24" placeholder="輸入帳本名稱" />
+      <div class="modal-footer">
+        <button type="button" id="btnCancelGroupName" class="btn-outline">取消</button>
+        <button type="button" id="btnSaveGroupName" class="btn-green">儲存名稱</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：成員管理（新增與移除成員） ==================== -->
+  <div id="quickMemberModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quickMemberModalTitle">
+    <div class="modal-dialog">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div id="quickMemberModalTitle" class="modal-title" style="margin-bottom:0;">👥 群組成員管理</div>
+        <span id="modalMemberCountBadge" class="status-tag neutral">0 位成員</span>
+      </div>
+      <p class="modal-desc">新增參與分帳的成員暱稱，或移除尚未參與消費的成員：</p>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="quickMemberInput" class="text-input" maxlength="12" placeholder="例如：kej、豬、貓" />
+        <button type="button" id="btnConfirmQuickMember" class="btn-green" style="white-space:nowrap;">新增</button>
+      </div>
+      <div id="quickMemberErr" class="modal-err"></div>
+      <div id="modalMemberChipsWrap" class="member-chip-list"></div>
+      <div class="modal-footer">
+        <button type="button" id="btnCancelQuickMember" class="btn-outline">完成並關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 4：預先儲值設定 ==================== -->
+  <div id="depositModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="depositModalTitle">
+    <div class="modal-dialog">
+      <div id="depositModalTitle" class="modal-title">💰 預先儲值（後續消費自動抵銷）</div>
+      <p class="modal-desc">
+        例如：<strong>KEY</strong> 先把 <strong>1,000 元</strong> 交給 <strong>貓</strong> 保管，之後貓幫 KEY 代付消費時，系統會自動從這 1,000 元逐步扣抵。
+      </p>
+      <div class="form-grid-2" style="margin-bottom:10px;">
+        <div>
+          <label for="depositFromSelect" class="form-label">誰預先拿錢出來（儲值人）</label>
+          <select id="depositFromSelect" class="select-input"></select>
+        </div>
+        <div>
+          <label for="depositToSelect" class="form-label">交給誰保管（收款保管人）</label>
+          <select id="depositToSelect" class="select-input"></select>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="depositAmountInput" class="form-label">預先儲值金額（元）</label>
+        <input type="number" id="depositAmountInput" class="text-input" min="1" step="1" placeholder="例如：1000" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="depositNoteInput" class="form-label">備註（選填）</label>
+        <input type="text" id="depositNoteInput" class="text-input" maxlength="20" placeholder="例如：旅遊公費預繳、先給飯錢" />
+      </div>
+      <div id="depositErrText" class="modal-err" style="margin-top:0;"></div>
+      <div class="modal-footer">
+        <button type="button" id="btnCancelDeposit" class="btn-outline">取消</button>
+        <button type="button" id="btnSaveDeposit" class="btn-green">✓ 確認儲值</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. 核心常數與初始狀態（乾淨空白起點，無預設範例）
+     * ============================================================================
+     */
+    const RESTORE_PASSWORD = '1111';
+    const DEFAULT_GROUP_NAME = '群組共用帳本';
+
+    const CATEGORIES = {
+      food: { id: 'food', label: '餐飲', emoji: '🍜' },
+      transport: { id: 'transport', label: '交通', emoji: '🚗' },
+      stay: { id: 'stay', label: '住宿', emoji: '🏨' },
+      fun: { id: 'fun', label: '娛樂', emoji: '🎫' }
+    };
+
+    const AVATAR_COLORS = [
+      '#06C755', '#0EA5E9', '#F59E0B', '#8B5CF6',
+      '#EC4899', '#14B8A6', '#F97316', '#6366F1'
+    ];
+
+    function createEmptyState() {
+      return {
+        groupName: DEFAULT_GROUP_NAME,
+        members: [],
+        viewer: '',
+        expenses: [],
+        deposits: []
+      };
+    }
+
+    let state = createEmptyState();
+    let activeTab = 'expenses';
+    let filterCategory = 'all';
+    let payerMode = 'single'; // 'single' | 'multi'
+    let currentCurrency = 'TWD';
+    let twdToJpyRate = 4.65;
+    let editingExpenseId = null;
+    let editingDepositId = null;
+    /**
+     * ============================================================================
+     * 2. 共用工具函式（時間、幣值、匯率、頭像、Toast、分頁切換）
+     * ============================================================================
+     */
+    function getCurrentLocalDateTimeStr() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function formatDisplayDateTime(dtStr) {
+      if (!dtStr) return '';
+      return dtStr.replace('T', ' ').slice(0, 16);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getAvatarColor(name) {
+      const idx = state.members.indexOf(name);
+      if (idx >= 0) return AVATAR_COLORS[idx % AVATAR_COLORS.length];
+      let hash = 0;
+      for (let i = 0; i < String(name).length; i++) {
+        hash = String(name).charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+    }
+
+    function renderAvatar(name) {
+      const text = (name || '?').trim().charAt(0).toUpperCase();
+      return `<span class="avatar-circle" style="background:${getAvatarColor(name)};">${escapeHtml(text)}</span>`;
+    }
+
+    function formatMoney(amountTwd) {
+      const num = Number(amountTwd) || 0;
+      if (currentCurrency === 'JPY') {
+        return `¥${Math.round(num * twdToJpyRate).toLocaleString('en-US')}`;
+      }
+      return `$${Math.round(num).toLocaleString('en-US')}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'panel-' + tabName);
+      });
+      if (tabName === 'add') {
+        const dtInput = document.getElementById('expenseDateTimeInput');
+        if (dtInput) dtInput.value = getCurrentLocalDateTimeStr();
+      }
+    }
+
+    async function fetchLiveTwdToJpyRate(showNotify) {
+      const rateTextEl = document.getElementById('liveRateText');
+      if (rateTextEl) rateTextEl.textContent = '更新匯率中...';
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/TWD');
+        const data = await res.json();
+        if (data && data.rates && data.rates.JPY) {
+          twdToJpyRate = Number(data.rates.JPY);
+          if (rateTextEl) rateTextEl.textContent = `1 TWD ≈ ${twdToJpyRate.toFixed(2)} JPY`;
+          if (showNotify) showToast(`已更新即時匯率：1 TWD ≈ ${twdToJpyRate.toFixed(2)} JPY`);
+          if (currentCurrency === 'JPY') renderAll();
+          return;
+        }
+      } catch (e) {
+        // 離線或 CORS 備援
+      }
+      if (rateTextEl) rateTextEl.textContent = `1 TWD ≈ ${twdToJpyRate.toFixed(2)} JPY`;
+      if (showNotify) showToast(`使用備援匯率：1 TWD ≈ ${twdToJpyRate.toFixed(2)} JPY`);
+    }
+
+    function getExpensePayersMap(expense) {
+      if (expense.payers && typeof expense.payers === 'object' && Object.keys(expense.payers).length > 0) {
+        const clean = {};
+        Object.entries(expense.payers).forEach(([name, amt]) => {
+          const val = Math.round(Number(amt) || 0);
+          if (val > 0 && state.members.includes(name)) clean[name] = val;
+        });
+        if (Object.keys(clean).length > 0) return clean;
+      }
+      const amt = Math.round(Number(expense.amount) || 0);
+      return expense.payer ? { [expense.payer]: amt } : {};
+    }
+
+    function calculateAllBalances() {
+      const paid = {};
+      const owed = {};
+      const net = {};
+      state.members.forEach(m => {
+        paid[m] = 0;
+        owed[m] = 0;
+        net[m] = 0;
+      });
+
+      let totalExpense = 0;
+      state.expenses.forEach(exp => {
+        if (exp.isDeposit) return;
+        const amt = Math.round(Number(exp.amount) || 0);
+        totalExpense += amt;
+        const payersMap = getExpensePayersMap(exp);
+        Object.entries(payersMap).forEach(([pName, pAmt]) => {
+          if (paid[pName] !== undefined) {
+            paid[pName] += pAmt;
+          }
+        });
+        const shares = calculateExpenseShares(exp);
+        Object.entries(shares).forEach(([m, s]) => {
+          if (owed[m] !== undefined) {
+            owed[m] += s;
+          }
+        });
+      });
+
+      state.members.forEach(m => {
+        net[m] = paid[m] - owed[m];
+      });
+
+      return { totalExpense, paid, owed, net };
+    }
+
+    function addExpensePairwiseDebts(debtCents, exp) {
+      const payersMap = getExpensePayersMap(exp);
+      const payerEntries = Object.entries(payersMap).filter(([p, a]) => a > 0 && debtCents[p]);
+      if (payerEntries.length === 0) return;
+
+      const shares = calculateExpenseShares(exp);
+
+      if (payerEntries.length === 1) {
+        const [payer] = payerEntries[0];
+        Object.entries(shares).forEach(([participant, shareAmt]) => {
+          if (participant === payer || !debtCents[participant]) return;
+          debtCents[participant][payer] += Math.round(Number(shareAmt) * 100);
+        });
+        return;
+      }
+
+      // 多人共同付（複數付款人）：依每位付款人實付比例，將每位參與者的應付額分配給各付款人
+      const totalPaid = payerEntries.reduce((sum, [, a]) => sum + a, 0);
+      if (totalPaid <= 0) return;
+
+      Object.entries(shares).forEach(([participant, shareAmt]) => {
+        if (!debtCents[participant]) return;
+        const shareCents = Math.round(Number(shareAmt) * 100);
+        if (shareCents <= 0) return;
+
+        let assigned = 0;
+        payerEntries.forEach(([payer, pAmt], idx) => {
+          let partCents;
+          if (idx < payerEntries.length - 1) {
+            partCents = Math.floor((shareCents * pAmt) / totalPaid);
+            assigned += partCents;
+          } else {
+            partCents = shareCents - assigned;
+          }
+          if (participant !== payer) {
+            debtCents[participant][payer] += partCents;
+          }
+        });
+      });
+    }
+
+    function calculateDepositSummaries() {
+      const expenseDebtCents = {};
+      state.members.forEach(a => {
+        expenseDebtCents[a] = {};
+        state.members.forEach(b => { expenseDebtCents[a][b] = 0; });
+      });
+
+      state.expenses.forEach(exp => {
+        if (exp.isDeposit) return;
+        addExpensePairwiseDebts(expenseDebtCents, exp);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'panel-' + tabName);
+      });
+      if (tabName === 'add') {
+        const dtInput = document.getElementById('expenseDateTimeInput');
+        if (dtInput) dtInput.value = getCurrentLocalDateTimeStr();
+      }
+    }
+
+    function getSelectedParticipants() {
+      const list = [];
+      document.querySelectorAll('#participantCheckboxes input[type="checkbox"]:checked').forEach(cb => {
+        list.push(cb.value);
+      });
+      return list;
+    }
+
+    function renderCustomSplitInputs() {
+      const mode = document.getElementById('splitModeSelect').value;
+      const area = document.getElementById('customSplitArea');
+      const participants = getSelectedParticipants();
+
+      if (mode === 'equal' || participants.length === 0) {
+        area.style.display = 'none';
+        area.innerHTML = '';
+        return;
+      }
+
+      area.style.display = 'block';
+      const unitLabel = mode === 'custom' ? '金額（元）' : '份數';
+      const defaultVal = mode === 'custom' ? '0' : '1';
+
+      area.innerHTML = `
+        <div style="font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:6px;">
+          請輸入各參與成員的${unitLabel}：
+        </div>
+        ${participants.map(p => `
+          <div class="custom-split-row">
+            <span class="payer-inline">${renderAvatar(p)} ${escapeHtml(p)}</span>
+            <input type="number" class="text-input" min="0" step="${mode === 'custom' ? '1' : '0.5'}"
+                   data-split-user="${escapeHtml(p)}" value="${defaultVal}" />
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderModalMemberList() {
+      const wrap = document.getElementById('modalMemberChipsWrap');
+      const badge = document.getElementById('modalMemberCountBadge');
+      badge.textContent = `${state.members.length} 位成員`;
+
+      if (state.members.length === 0) {
+        wrap.innerHTML = `<span style="font-size:13px;color:var(--text-sub);">尚未新增任何成員</span>`;
+        return;
+      }
+
+      wrap.innerHTML = state.members.map(m => `
+        <span class="member-chip ${m === state.viewer ? 'is-viewer' : ''}">
+          ${renderAvatar(m)}
+          <span>${escapeHtml(m)}</span>
+          <button type="button" data-remove-member="${escapeHtml(m)}" title="移除成員">×</button>
+        </span>
+      `).join('');
+    }
+
+    function addMemberByName(rawName) {
+      const name = rawName.trim();
+      if (!name) return { ok: false, msg: '請輸入成員暱稱' };
+      if (state.members.includes(name)) return { ok: false, msg: `「${name}」已經在成員名單中` };
+      state.members.push(name);
+      if (!state.viewer) state.viewer = name;
+      return { ok: true, name };
+    }
+
+    /**
+     * ============================================================================
+     * 3. 分帳、預先儲值抵銷與「兩兩互抵」結算演算法
+     * ============================================================================
+     */
+    function calculateExpenseShares(expense) {
+      const shares = {};
+      state.members.forEach(m => { shares[m] = 0; });
+
+      const validParticipants = expense.participants.filter(p => state.members.includes(p));
+      if (validParticipants.length === 0) return shares;
+
+      const totalAmount = Math.round(Number(expense.amount) || 0);
+
+      if (expense.splitMode === 'equal') {
+        const base = Math.floor(totalAmount / validParticipants.length);
+        let remainder = totalAmount - base * validParticipants.length;
+        validParticipants.forEach(p => {
+          const extra = remainder > 0 ? 1 : 0;
+          if (remainder > 0) remainder -= 1;
+          shares[p] = base + extra;
+        });
+      } else if (expense.splitMode === 'custom') {
+        validParticipants.forEach(p => {
+          shares[p] = Math.round(Number(expense.customValues?.[p]) || 0);
+        });
+      } else if (expense.splitMode === 'shares') {
+        const weights = validParticipants.map(p => Math.max(0, Number(expense.customValues?.[p] ?? 1)));
+        const sumWeights = weights.reduce((acc, w) => acc + w, 0);
+        if (sumWeights > 0) {
+          let allocated = 0;
+          validParticipants.forEach((p, idx) => {
+            if (idx < validParticipants.length - 1) {
+              const part = Math.floor((totalAmount * weights[idx]) / sumWeights);
+              shares[p] = part;
+              allocated += part;
+            } else {
+              shares[p] = totalAmount - allocated;
+            }
+          });
+        }
+      }
+
+      return shares;
+    }
+
+    function calculateAllBalances() {
+      const paid = {};
+      const owed = {};
+      const net = {};
+      state.members.forEach(m => {
+        paid[m] = 0;
+        owed[m] = 0;
+        net[m] = 0;
+      });
+
+      let totalExpense = 0;
+      state.expenses.forEach(exp => {
+        if (exp.isDeposit) return;
+        const amt = Math.round(Number(exp.amount) || 0);
+        totalExpense += amt;
+        if (paid[exp.payer] !== undefined) {
+          paid[exp.payer] += amt;
+        }
+        const shares = calculateExpenseShares(exp);
+        Object.entries(shares).forEach(([m, s]) => {
+          if (owed[m] !== undefined) {
+            owed[m] += s;
+          }
+        });
+      });
+
+      state.members.forEach(m => {
+        net[m] = paid[m] - owed[m];
+      });
+
+      return { totalExpense, paid, owed, net };
+    }
+
+    function calculateDepositSummaries() {
+      const expenseDebtCents = {};
+      state.members.forEach(a => {
+        expenseDebtCents[a] = {};
+        state.members.forEach(b => { expenseDebtCents[a][b] = 0; });
+      });
+
+      state.expenses.forEach(exp => {
+        if (exp.isDeposit) return;
+        const payer = exp.payer;
+        if (!expenseDebtCents[payer]) return;
+        const shares = calculateExpenseShares(exp);
+        Object.entries(shares).forEach(([participant, shareAmt]) => {
+          if (participant === payer || !expenseDebtCents[participant]) return;
+          expenseDebtCents[participant][payer] += Math.round(Number(shareAmt) * 100);
+        });
+      });
+
+      return (state.deposits || []).map(dep => {
+        const depCents = Math.round(Number(dep.amount) || 0) * 100;
+        const fromOwesToCents = expenseDebtCents[dep.from]?.[dep.to] || 0;
+        const toOwesFromCents = expenseDebtCents[dep.to]?.[dep.from] || 0;
+        // 消費淨額 = 儲值人欠保管人（例如 1000+30） - 保管人欠儲值人（例如 火鍋代墊 40）
+        const netOwedCents = fromOwesToCents - toOwesFromCents;
+        // 實際剩餘儲值金 = 預存金額 - 消費淨額
+        const remainCents = Math.max(0, depCents - netOwedCents);
+        const usedCents = Math.max(0, Math.min(depCents, netOwedCents));
+        const extraOwedCents = Math.max(0, netOwedCents - depCents);
+        return {
+          ...dep,
+          usedAmount: usedCents / 100,
+          remainAmount: remainCents / 100,
+          extraOwedAmount: extraOwedCents / 100
+        };
+      });
+    }
+
+    function calculatePairwiseTransfers() {
+      const debtCents = {};
+      state.members.forEach(a => {
+        debtCents[a] = {};
+        state.members.forEach(b => {
+          debtCents[a][b] = 0;
+        });
+      });
+
+      state.expenses.forEach(exp => {
+        if (exp.isDeposit) return;
+        addExpensePairwiseDebts(debtCents, exp);
+      });
+
+      const deposits = state.deposits || [];
+      const transfers = [];
+      for (let i = 0; i < state.members.length; i++) {
+        for (let j = i + 1; j < state.members.length; j++) {
+          const personA = state.members[i];
+          const personB = state.members[j];
+
+          const aOwesB = debtCents[personA][personB];
+          const bOwesA = debtCents[personB][personA];
+          let diff = aOwesB - bOwesA; // >0 代表 A 欠 B；<0 代表 B 欠 A
+
+          // 扣除「A 預存給 B」的金額（僅抵銷 A 欠 B，剩餘預存金不會變成 B 欠 A 的轉帳）
+          const depAtoB = deposits.find(d => d.from === personA && d.to === personB);
+          if (depAtoB) {
+            const depCents = Math.round(Number(depAtoB.amount) * 100);
+            if (diff > 0) {
+              diff = Math.max(0, diff - depCents);
+            }
+          }
+
+          // 扣除「B 預存給 A」的金額（僅抵銷 B 欠 A，剩餘預存金不會變成 A 欠 B 的轉帳）
+          const depBtoA = deposits.find(d => d.from === personB && d.to === personA);
+          if (depBtoA) {
+            const depCents = Math.round(Number(depBtoA.amount) * 100);
+            if (diff < 0) {
+              diff = Math.min(0, diff + depCents);
+            }
+          }
+
+          if (diff > 0) {
+            transfers.push({ from: personA, to: personB, amount: diff / 100 });
+          } else if (diff < 0) {
+            transfers.push({ from: personB, to: personA, amount: -diff / 100 });
+          }
+        }
+      }
+
+      return transfers;
+    }
+
+    /**
+     * ============================================================================
+     * 4. 畫面渲染函式
+     * ============================================================================
+     */
+    function renderAll() {
+      const { totalExpense } = calculateAllBalances();
+      document.getElementById('groupNameText').textContent = state.groupName;
+      document.getElementById('memberSummarySub').textContent =
+        state.members.length > 0
+          ? `${state.members.length} 位成員共用帳本`
+          : '尚無成員，請點擊上方「+ 成員」新增';
+      document.getElementById('totalExpenseDisplay').textContent = formatMoney(totalExpense);
+
+      const viewerSelect = document.getElementById('viewerSelect');
+      if (state.members.length === 0) {
+        viewerSelect.innerHTML = `<option value="">未選擇</option>`;
+      } else {
+        if (!state.members.includes(state.viewer)) {
+          state.viewer = state.members[0];
+        }
+        viewerSelect.innerHTML = state.members.map(m =>
+          `<option value="${escapeHtml(m)}" ${m === state.viewer ? 'selected' : ''}>${escapeHtml(m)}</option>`
+        ).join('');
+      }
+
+      renderExpensesTab();
+      renderAddExpenseTab();
+      renderSettleTab();
+    }
+
+    function renderExpensesTab() {
+      const filterContainer = document.getElementById('categoryFilters');
+      const allCats = [
+        { id: 'all', label: '全部', emoji: '' },
+        { id: 'deposit', label: '預先儲值', emoji: '💰' },
+        ...Object.values(CATEGORIES)
+      ];
+      filterContainer.innerHTML = allCats.map(c => `
+        <button type="button" class="filter-pill ${filterCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
+          ${c.emoji ? c.emoji + ' ' : ''}${c.label}
+        </button>
+      `).join('');
+
+      const listContainer = document.getElementById('expenseListContainer');
+      const combinedItems = [
+        ...state.expenses.map(e => ({ ...e, _type: 'expense' })),
+        ...(state.deposits || []).map(d => ({ ...d, _type: 'deposit' }))
+      ].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+      const filtered = combinedItems.filter(item => {
+        if (filterCategory === 'all') return true;
+        if (filterCategory === 'deposit') return item._type === 'deposit';
+        return item._type === 'expense' && item.category === filterCategory;
+      });
+
+      if (combinedItems.length === 0) {
+        listContainer.innerHTML = `
+          <div class="empty-guide-card">
+            <div class="empty-guide-icon">🧾</div>
+            <div class="empty-guide-title">目前尚無任何成員與消費明細</div>
+            <div class="empty-guide-desc">先新增群組成員，可設定「預先儲值」或直接記下第一筆消費！</div>
+            <div class="empty-guide-actions">
+              <button type="button" class="btn-outline" onclick="openQuickMemberModal()">+ 新增成員</button>
+              <button type="button" class="btn-outline" onclick="openDepositModal()">💰 預先儲值</button>
+              <button type="button" class="btn-green" onclick="switchTab('add')">+ 新增第一筆消費</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="empty-guide-card">
+            <div class="empty-guide-icon">🔍</div>
+            <div class="empty-guide-title">此類別目前沒有紀錄</div>
+            <div class="empty-guide-desc">切換回「全部」檢視所有明細，或新增一筆紀錄。</div>
+          </div>
+        `;
+        return;
+      }
+
+      const modeTextMap = {
+        equal: '一鍵均分',
+        custom: '自訂金額',
+        shares: '份數比例'
+      };
+
+      const depositSummaries = calculateDepositSummaries();
+
+      listContainer.innerHTML = filtered.map(item => {
+        if (item._type === 'deposit') {
+          const summary = depositSummaries.find(d => d.id === item.id) || {
+            usedAmount: 0,
+            remainAmount: item.amount,
+            extraOwedAmount: 0
+          };
+          let statusBadge = `<span class="status-tag lend">剩餘可抵 ${formatMoney(summary.remainAmount)}</span>`;
+          if (summary.remainAmount === 0) {
+            statusBadge = `<span class="status-tag neutral">已全額抵銷完畢</span>`;
+          }
+
+          return `
+            <article class="expense-card is-deposit">
+              <div class="expense-card-top">
+                <div class="expense-left">
+                  <div class="cat-icon-box deposit-box">💰</div>
+                  <div style="min-width:0;">
+                    <div class="expense-title">${escapeHtml(item.from)} 預先儲值給 ${escapeHtml(item.to)}${item.note ? `（${escapeHtml(item.note)}）` : ''}</div>
+                    <div class="expense-meta-row">
+                      <span class="payer-inline">${renderAvatar(item.from)} ${escapeHtml(item.from)} ➔ ${renderAvatar(item.to)} ${escapeHtml(item.to)}</span>
+                      <span class="split-badge" style="background:#FEF3C7;color:#B45309;">預先儲值</span>
+                      ${item.createdAt ? `<span style="font-size:12px;color:var(--text-muted);">🕒 ${escapeHtml(formatDisplayDateTime(item.createdAt))}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div class="expense-right">
+                  <div class="expense-price" style="color:#B45309;">${formatMoney(item.amount)}</div>
+                  ${statusBadge}
+                </div>
+              </div>
+              <div class="expense-card-bottom">
+                <div class="split-detail-text">目前已抵銷 ${formatMoney(summary.usedAmount)}・剩餘儲值金 ${formatMoney(summary.remainAmount)}</div>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <button type="button" class="btn-delete-text" style="color:var(--line-green-dark);" data-edit-dep="${item.id}">編輯</button>
+                  <button type="button" class="btn-delete-text" data-del-dep="${item.id}">刪除</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
+        const exp = item;
+        const cat = CATEGORIES[exp.category] || CATEGORIES.food;
+        const shares = calculateExpenseShares(exp);
+        const payersMap = getExpensePayersMap(exp);
+        const payerEntries = Object.entries(payersMap);
+        const isMultiPayer = payerEntries.length > 1;
+        const shareSummary = exp.participants.map(p => `${escapeHtml(p)} ${formatMoney(shares[p] || 0)}`).join('、');
+
+        let payerMetaHtml = `<span class="payer-inline">${renderAvatar(exp.payer)} ${escapeHtml(exp.payer)} 先付</span>`;
+        if (isMultiPayer) {
+          const payerText = payerEntries.map(([p, a]) => `${escapeHtml(p)} ${formatMoney(a)}`).join(' + ');
+          payerMetaHtml = `<span class="payer-inline" style="font-size:12px;">多人先付：${payerText}</span>`;
+        }
+
+        let statusTag = `<span class="status-tag neutral">未參與</span>`;
+        if (state.viewer) {
+          const myPaid = payersMap[state.viewer] || 0;
+          const myShare = shares[state.viewer] || 0;
+          const diff = myPaid - myShare;
+          if (diff > 0) {
+            statusTag = `<span class="status-tag lend">代墊 +${formatMoney(diff)}</span>`;
+          } else if (diff < 0) {
+            statusTag = `<span class="status-tag owe">應付 -${formatMoney(-diff)}</span>`;
+          } else if (myPaid > 0 || myShare > 0) {
+            statusTag = `<span class="status-tag neutral">已平衡 ${formatMoney(myShare)}</span>`;
+          }
+        }
+
+        return `
+          <article class="expense-card">
+            <div class="expense-card-top">
+              <div class="expense-left">
+                <div class="cat-icon-box">${cat.emoji}</div>
+                <div style="min-width:0;">
+                  <div class="expense-title">${escapeHtml(exp.title)}</div>
+                  <div class="expense-meta-row">
+                    ${payerMetaHtml}
+                    <span class="split-badge">${modeTextMap[exp.splitMode] || '均分'}・${exp.participants.length}人</span>
+                    ${exp.createdAt ? `<span style="font-size:12px;color:var(--text-muted);">🕒 ${escapeHtml(formatDisplayDateTime(exp.createdAt))}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="expense-right">
+                <div class="expense-price">${formatMoney(exp.amount)}</div>
+                ${statusTag}
+              </div>
+            </div>
+            <div class="expense-card-bottom">
+              <div class="split-detail-text">分攤：${shareSummary}</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <button type="button" class="btn-delete-text" style="color:var(--line-green-dark);" data-edit-exp="${exp.id}">編輯</button>
+                <button type="button" class="btn-delete-text" data-del-exp="${exp.id}">刪除</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderMultiPayerInputs() {
+      const area = document.getElementById('multiPayerArea');
+      if (!area) return;
+      if (state.members.length === 0) {
+        area.innerHTML = `<span style="font-size:13px;color:var(--text-sub);">請先點擊上方「+ 成員」新增群組成員</span>`;
+        return;
+      }
+      area.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:6px;">
+          <span>請輸入各司機／付款人的墊付金額：</span>
+          <span id="multiPayerSumText" style="color:var(--line-green-dark);">合計：$0</span>
+        </div>
+        ${state.members.map(m => `
+          <div class="custom-split-row">
+            <span class="payer-inline">${renderAvatar(m)} ${escapeHtml(m)}</span>
+            <input type="number" class="text-input" min="0" step="1"
+                   data-payer-user="${escapeHtml(m)}" value="0" placeholder="0" />
+          </div>
+        `).join('')}
+      `;
+
+      area.querySelectorAll('input[data-payer-user]').forEach(inp => {
+        inp.addEventListener('input', updateMultiPayerSum);
+      });
+    }
+
+    function updateMultiPayerSum() {
+      let sum = 0;
+      document.querySelectorAll('#multiPayerArea input[data-payer-user]').forEach(inp => {
+        sum += Math.max(0, Math.round(Number(inp.value) || 0));
+      });
+      const sumEl = document.getElementById('multiPayerSumText');
+      if (sumEl) sumEl.textContent = `合計：${formatMoney(sum)}`;
+    }
+
+    function setPayerMode(mode) {
+      payerMode = mode;
+      const singleBtn = document.getElementById('btnPayerModeSingle');
+      const multiBtn = document.getElementById('btnPayerModeMulti');
+      const singleSelect = document.getElementById('expensePayerSelect');
+      const multiArea = document.getElementById('multiPayerArea');
+
+      if (mode === 'multi') {
+        singleBtn.style.background = 'transparent';
+        singleBtn.style.color = 'var(--text-sub)';
+        singleBtn.style.boxShadow = 'none';
+        multiBtn.style.background = '#FFFFFF';
+        multiBtn.style.color = 'var(--line-green-dark)';
+        multiBtn.style.boxShadow = '0 1px 2px rgba(0,0,0,0.08)';
+        singleSelect.style.display = 'none';
+        multiArea.style.display = 'block';
+        renderMultiPayerInputs();
+      } else {
+        singleBtn.style.background = '#FFFFFF';
+        singleBtn.style.color = 'var(--line-green-dark)';
+        singleBtn.style.boxShadow = '0 1px 2px rgba(0,0,0,0.08)';
+        multiBtn.style.background = 'transparent';
+        multiBtn.style.color = 'var(--text-sub)';
+        multiBtn.style.boxShadow = 'none';
+        singleSelect.style.display = 'block';
+        multiArea.style.display = 'none';
+      }
+    }
+
+    function renderAddExpenseTab() {
+      const payerSelect = document.getElementById('expensePayerSelect');
+      const participantsWrap = document.getElementById('participantCheckboxes');
+      const amountLabel = document.getElementById('expenseAmountLabel');
+      if (amountLabel) {
+        amountLabel.textContent = currentCurrency === 'JPY' ? '消費金額（日幣 ¥）' : '消費金額（台幣 NT$）';
+      }
+
+      if (state.members.length === 0) {
+        payerSelect.innerHTML = `<option value="">請先新增成員</option>`;
+        participantsWrap.innerHTML = `<span style="font-size:13px;color:var(--text-sub);">請先點擊上方「+ 成員」新增群組成員</span>`;
+      } else {
+        const prevPayer = payerSelect.value;
+        const defaultPayer = state.members.includes(prevPayer) ? prevPayer : (state.viewer || state.members[0]);
+        payerSelect.innerHTML = state.members.map(m =>
+          `<option value="${escapeHtml(m)}" ${m === defaultPayer ? 'selected' : ''}>${escapeHtml(m)}</option>`
+        ).join('');
+
+        participantsWrap.innerHTML = state.members.map(m => `
+          <label class="participant-pill active">
+            <input type="checkbox" value="${escapeHtml(m)}" checked />
+            ${renderAvatar(m)}
+            <span>${escapeHtml(m)}</span>
+          </label>
+        `).join('');
+
+        participantsWrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', (e) => {
+            e.target.closest('.participant-pill').classList.toggle('active', e.target.checked);
+            renderCustomSplitInputs();
+          });
+        });
+      }
+
+      if (payerMode === 'multi') {
+        renderMultiPayerInputs();
+      }
+      renderCustomSplitInputs();
+    }
+
+    function renderSettleTab() {
+      const { totalExpense, paid, owed } = calculateAllBalances();
+      const viewerBanner = document.getElementById('viewerPaidSummaryBanner');
+      const settleList = document.getElementById('settleListContainer');
+      const settleCount = document.getElementById('settleCountBadge');
+      const settleCardTitle = document.getElementById('settleCardTitle');
+      const reportBox = document.getElementById('lineReportTextarea');
+
+      if (!state.viewer || state.members.length === 0) {
+        viewerBanner.innerHTML = `<div style="font-size:13px;color:var(--text-sub);">尚無成員資料。</div>`;
+      } else {
+        const viewerConsumedTotal = owed[state.viewer] || 0;
+        const participatedCount = state.expenses.filter(exp => (calculateExpenseShares(exp)[state.viewer] || 0) > 0).length;
+        viewerBanner.innerHTML = `
+          <div class="viewer-paid-banner">
+            <div class="viewer-paid-info">
+              ${renderAvatar(state.viewer)}
+              <div>
+                <div class="viewer-paid-title">目前視角「${escapeHtml(state.viewer)}」累積消費總金額</div>
+                <div class="viewer-paid-sub">共參與 ${participatedCount} 筆消費分攤</div>
+              </div>
+            </div>
+            <div class="viewer-paid-total">${formatMoney(viewerConsumedTotal)}</div>
+          </div>
+        `;
+      }
+
+      const depositCard = document.getElementById('depositStatusCard');
+      const depositList = document.getElementById('depositStatusList');
+      const depositSummaries = calculateDepositSummaries();
+      if (depositSummaries.length === 0) {
+        depositCard.style.display = 'none';
+      } else {
+        depositCard.style.display = 'block';
+        depositList.innerHTML = depositSummaries.map(d => {
+          const pct = d.amount > 0 ? Math.min(100, Math.round((d.usedAmount / d.amount) * 100)) : 0;
+          const statusText = d.remainAmount > 0
+            ? `剩餘 ${formatMoney(d.remainAmount)} 可繼續扣抵`
+            : d.extraOwedAmount > 0
+              ? `已全額抵完，超出 ${formatMoney(d.extraOwedAmount)} 需補付`
+              : `已剛好全額抵銷完畢`;
+          return `
+            <div style="padding:12px 14px;border-radius:12px;background:#FFFBEB;border:1px solid #FDE68A;margin-bottom:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#92400E;">
+                  ${renderAvatar(d.from)}
+                  <span>${escapeHtml(d.from)}</span>
+                  <span style="font-size:12px;font-weight:700;">預存給</span>
+                  ${renderAvatar(d.to)}
+                  <span>${escapeHtml(d.to)}</span>
+                  ${d.note ? `<span style="font-size:12px;font-weight:600;color:#B45309;">(${escapeHtml(d.note)})</span>` : ''}
+                </div>
+                <div style="font-size:14px;font-weight:800;color:#B45309;">預存 ${formatMoney(d.amount)}</div>
+              </div>
+              <div style="height:6px;background:#FEF3C7;border-radius:999px;overflow:hidden;margin-bottom:6px;">
+                <div style="width:${pct}%;height:100%;background:#F59E0B;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:#92400E;font-weight:700;">
+                <span>已抵銷消費：${formatMoney(d.usedAmount)}</span>
+                <span>${statusText}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const allTransfers = calculatePairwiseTransfers();
+      const myPayTransfers = state.viewer
+        ? allTransfers.filter(t => t.from === state.viewer)
+        : allTransfers;
+
+      if (state.viewer) {
+        settleCardTitle.textContent = `💸 「${state.viewer}」該付錢給誰（兩兩互抵）`;
+      } else {
+        settleCardTitle.textContent = `💸 我該付錢給誰（兩兩互抵）`;
+      }
+      settleCount.textContent = `${myPayTransfers.length} 筆待付`;
+
+      if (state.expenses.length === 0) {
+        settleList.innerHTML = `
+          <div class="empty-guide-card" style="padding:28px 16px;">
+            <div class="empty-guide-icon">✨</div>
+            <div class="empty-guide-title">尚無消費紀錄，無需結算</div>
+            <div class="empty-guide-desc">新增消費明細後，系統會自動計算目前視角成員該付錢給誰。</div>
+          </div>
+        `;
+      } else if (!state.viewer) {
+        settleList.innerHTML = `
+          <div class="empty-guide-card" style="padding:28px 16px;">
+            <div class="empty-guide-icon">👤</div>
+            <div class="empty-guide-title">請先新增並選擇成員視角</div>
+            <div class="empty-guide-desc">選擇頂部「視角」人物後，將只顯示自己該付錢給誰。</div>
+          </div>
+        `;
+      } else if (myPayTransfers.length === 0) {
+        settleList.innerHTML = `
+          <div class="empty-guide-card" style="padding:28px 16px;">
+            <div class="empty-guide-icon">🎉</div>
+            <div class="empty-guide-title">「${escapeHtml(state.viewer)}」目前不需要付錢給任何人！</div>
+            <div class="empty-guide-desc">已結清、預先儲值已全額抵銷，或尚無待付金額。</div>
+          </div>
+        `;
+      } else {
+        settleList.innerHTML = myPayTransfers.map(t => `
+          <div class="settle-row">
+            <div class="settle-users">
+              ${renderAvatar(t.from)}
+              <span>${escapeHtml(t.from)}</span>
+              <span class="settle-arrow">➔ 轉給</span>
+              ${renderAvatar(t.to)}
+              <span>${escapeHtml(t.to)}</span>
+            </div>
+            <div class="settle-amount">${formatMoney(t.amount)}</div>
+          </div>
+        `).join('');
+      }
+
+      const lines = [
+        `📊 【${state.groupName}】分帳結算報告`,
+        `💰 群組總支出：${formatMoney(totalExpense)}（共 ${state.expenses.length} 筆）`,
+        `--------------------`
+      ];
+
+      if (depositSummaries.length > 0) {
+        lines.push(`🏦 預先儲值與抵銷狀態：`);
+        depositSummaries.forEach(d => {
+          lines.push(`• ${d.from} 預存給 ${d.to} ${formatMoney(d.amount)}：已抵銷 ${formatMoney(d.usedAmount)}，剩餘 ${formatMoney(d.remainAmount)}`);
+        });
+        lines.push(`--------------------`);
+      }
+
+      if (state.members.length > 0) {
+        lines.push(`👥 每人收支明細：`);
+        state.members.forEach(m => {
+          const p = paid[m] || 0;
+          const o = owed[m] || 0;
+          lines.push(`• ${m}：先付 ${formatMoney(p)} / 消費 ${formatMoney(o)}`);
+        });
+        lines.push(`--------------------`);
+      }
+
+      if (allTransfers.length === 0) {
+        lines.push(`✅ 目前所有帳目已平衡（或已由預先儲值全額抵銷），無需轉帳！`);
+      } else {
+        lines.push(`💸 兩兩互抵轉帳建議（共 ${allTransfers.length} 筆）：`);
+        allTransfers.forEach((t, idx) => {
+          lines.push(`${idx + 1}. ${t.from} ➔ 轉給 ${t.to}：${formatMoney(t.amount)}`);
+        });
+      }
+
+      reportBox.value = lines.join('\n');
+    }
+
+    /**
+     * ============================================================================
+     * 5. 彈窗控制函式（成員管理 / 預先儲值）
+     * ============================================================================
+     */
+    function openQuickMemberModal() {
+      const inp = document.getElementById('quickMemberInput');
+      const err = document.getElementById('quickMemberErr');
+      if (inp) inp.value = '';
+      if (err) err.textContent = '';
+      renderModalMemberList();
+      document.getElementById('quickMemberModal').classList.add('open');
+      setTimeout(() => { if (inp) inp.focus(); }, 50);
+    }
+
+    function openDepositModal(editId = null) {
+      if (state.members.length < 2) {
+        showToast('請先至少新增 2 位成員才能設定預先儲值');
+        openQuickMemberModal();
+        return;
+      }
+      const titleEl = document.getElementById('depositModalTitle');
+      const saveBtn = document.getElementById('btnSaveDeposit');
+      const fromSel = document.getElementById('depositFromSelect');
+      const toSel = document.getElementById('depositToSelect');
+      const amtInp = document.getElementById('depositAmountInput');
+      const noteInp = document.getElementById('depositNoteInput');
+      const err = document.getElementById('depositErrText');
+
+      const editingDep = editId ? (state.deposits || []).find(d => d.id === editId) : null;
+      editingDepositId = editingDep ? editingDep.id : null;
+
+      const defaultFrom = editingDep ? editingDep.from : (state.viewer || state.members[0]);
+      const defaultTo = editingDep ? editingDep.to : (state.members.find(m => m !== defaultFrom) || state.members[1]);
+
+      if (titleEl) {
+        titleEl.textContent = editingDep ? '✎ 編輯預先儲值' : '💰 預先儲值（後續消費自動抵銷）';
+      }
+      if (saveBtn) {
+        saveBtn.textContent = editingDep ? '✓ 儲存修改' : '✓ 確認儲值';
+      }
+
+      fromSel.innerHTML = state.members.map(m =>
+        `<option value="${escapeHtml(m)}" ${m === defaultFrom ? 'selected' : ''}>${escapeHtml(m)}</option>`
+      ).join('');
+      toSel.innerHTML = state.members.map(m =>
+        `<option value="${escapeHtml(m)}" ${m === defaultTo ? 'selected' : ''}>${escapeHtml(m)}</option>`
+      ).join('');
+
+      amtInp.value = editingDep
+        ? (currentCurrency === 'JPY' ? Math.round(Number(editingDep.amount) * twdToJpyRate) : Math.round(Number(editingDep.amount)))
+        : '';
+      noteInp.value = editingDep ? (editingDep.note || '') : '';
+      err.textContent = '';
+      document.getElementById('depositModal').classList.add('open');
+      setTimeout(() => amtInp.focus(), 50);
+    }
+
+    /**
+     * ============================================================================
+     * 6. 事件監聽綁定
+     * ============================================================================
+     */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('viewerSelect').addEventListener('change', (e) => {
+      state.viewer = e.target.value;
+      renderAll();
+      if (state.viewer) showToast(`已切換視角：${state.viewer}`);
+    });
+
+    document.getElementById('currencySelect').addEventListener('change', (e) => {
+      currentCurrency = e.target.value;
+      renderAll();
+      showToast(currentCurrency === 'JPY' ? `已切換顯示為日幣（1 TWD ≈ ${twdToJpyRate.toFixed(2)} JPY）` : '已切換顯示為台幣（TWD）');
+    });
+
+    document.getElementById('btnLiveRate').addEventListener('click', () => {
+      fetchLiveTwdToJpyRate(true);
+    });
+
+    document.getElementById('btnHeaderAddMember').addEventListener('click', openQuickMemberModal);
+    document.getElementById('btnHeaderDeposit').addEventListener('click', openDepositModal);
+    document.getElementById('btnSettleAddDeposit').addEventListener('click', openDepositModal);
+    document.getElementById('btnQuickAddExpense').addEventListener('click', () => switchTab('add'));
+
+    document.getElementById('categoryFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      filterCategory = btn.dataset.cat;
+      renderExpensesTab();
+    });
+
+    document.getElementById('expenseListContainer').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-exp]');
+      if (editBtn) {
+        const id = editBtn.dataset.editExp;
+        const exp = state.expenses.find(x => x.id === id);
+        if (!exp) return;
+        editingExpenseId = id;
+        document.getElementById('addFormCardTitle').textContent = '✎ 編輯消費明細';
+        document.getElementById('btnSubmitExpense').textContent = '✓ 儲存修改';
+        document.getElementById('btnCancelEditExpense').style.display = 'inline-flex';
+        switchTab('add');
+
+        document.getElementById('expenseTitleInput').value = exp.title || '';
+        const displayAmt = currentCurrency === 'JPY'
+          ? Math.round(Number(exp.amount) * twdToJpyRate)
+          : Math.round(Number(exp.amount));
+        document.getElementById('expenseAmountInput').value = displayAmt;
+        document.getElementById('expenseCategorySelect').value = exp.category || 'food';
+        document.getElementById('expenseDateTimeInput').value = exp.createdAt || getCurrentLocalDateTimeStr();
+        document.getElementById('splitModeSelect').value = exp.splitMode || 'equal';
+
+        const payersMap = getExpensePayersMap(exp);
+        const payerEntries = Object.entries(payersMap);
+        if (payerEntries.length > 1) {
+          setPayerMode('multi');
+          document.querySelectorAll('#multiPayerArea input[data-payer-user]').forEach(inp => {
+            const pName = inp.dataset.payerUser;
+            const pValTwd = payersMap[pName] || 0;
+            inp.value = currentCurrency === 'JPY' ? Math.round(pValTwd * twdToJpyRate) : Math.round(pValTwd);
+          });
+          updateMultiPayerSum();
+        } else {
+          setPayerMode('single');
+          document.getElementById('expensePayerSelect').value = exp.payer || state.members[0];
+        }
+
+        document.querySelectorAll('#participantCheckboxes input[type="checkbox"]').forEach(cb => {
+          const isChecked = exp.participants.includes(cb.value);
+          cb.checked = isChecked;
+          cb.closest('.participant-pill').classList.toggle('active', isChecked);
+        });
+        renderCustomSplitInputs();
+        if (exp.splitMode === 'custom' || exp.splitMode === 'shares') {
+          document.querySelectorAll('#customSplitArea input[data-split-user]').forEach(inp => {
+            const u = inp.dataset.splitUser;
+            const rawVal = exp.customValues?.[u] ?? 0;
+            inp.value = (exp.splitMode === 'custom' && currentCurrency === 'JPY')
+              ? Math.round(rawVal * twdToJpyRate)
+              : rawVal;
+          });
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-del-exp]');
+      if (delBtn) {
+        const id = delBtn.dataset.delExp;
+        state.expenses = state.expenses.filter(exp => exp.id !== id);
+        renderAll();
+        showToast('已刪除該筆消費明細');
+        return;
+      }
+      const editDepBtn = e.target.closest('[data-edit-dep]');
+      if (editDepBtn) {
+        openDepositModal(editDepBtn.dataset.editDep);
+        return;
+      }
+      const delDepBtn = e.target.closest('[data-del-dep]');
+      if (delDepBtn) {
+        const id = delDepBtn.dataset.delDep;
+        state.deposits = (state.deposits || []).filter(dep => dep.id !== id);
+        renderAll();
+        showToast('已刪除該筆預先儲值紀錄');
+      }
+    });
+
+    document.getElementById('btnCancelEditExpense').addEventListener('click', () => {
+      editingExpenseId = null;
+      document.getElementById('addFormCardTitle').textContent = '➕ 記一筆新消費';
+      document.getElementById('btnSubmitExpense').textContent = '✓ 儲存這筆消費';
+      document.getElementById('btnCancelEditExpense').style.display = 'none';
+      document.getElementById('expenseTitleInput').value = '';
+      document.getElementById('expenseAmountInput').value = '';
+      switchTab('expenses');
+    });
+
+    document.getElementById('modalMemberChipsWrap').addEventListener('click', (e) => {
+      const rmBtn = e.target.closest('[data-remove-member]');
+      if (!rmBtn) return;
+      const name = rmBtn.dataset.removeMember;
+      const usedInExp = state.expenses.some(exp => exp.payer === name || exp.participants.includes(name));
+      const usedInDep = (state.deposits || []).some(dep => dep.from === name || dep.to === name);
+      if (usedInExp || usedInDep) {
+        document.getElementById('quickMemberErr').textContent = `「${name}」已有消費或儲值關聯紀錄，無法直接移除`;
+        return;
+      }
+      document.getElementById('quickMemberErr').textContent = '';
+      state.members = state.members.filter(m => m !== name);
+      if (state.viewer === name) state.viewer = state.members[0] || '';
+      renderAll();
+      renderModalMemberList();
+      showToast(`已移除成員「${name}」`);
+    });
+
+    document.getElementById('splitModeSelect').addEventListener('change', renderCustomSplitInputs);
+    document.getElementById('btnPayerModeSingle').addEventListener('click', () => setPayerMode('single'));
+    document.getElementById('btnPayerModeMulti').addEventListener('click', () => setPayerMode('multi'));
+
+    document.getElementById('btnRefreshDateTime').addEventListener('click', () => {
+      document.getElementById('expenseDateTimeInput').value = getCurrentLocalDateTimeStr();
+      showToast('已更新為現在日期時間');
+    });
+
+    document.getElementById('addExpenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (state.members.length === 0) {
+        showToast('請先新增群組成員');
+        openQuickMemberModal();
+        return;
+      }
+
+      const title = document.getElementById('expenseTitleInput').value.trim();
+      const inputAmt = Math.round(Number(document.getElementById('expenseAmountInput').value) || 0);
+      // 若目前為日幣模式，輸入 1 代表 1 日幣，內部換算回基準台幣儲存
+      let amount = currentCurrency === 'JPY' ? (inputAmt / twdToJpyRate) : inputAmt;
+      const category = document.getElementById('expenseCategorySelect').value;
+      const createdAt = document.getElementById('expenseDateTimeInput').value || getCurrentLocalDateTimeStr();
+      let payer = document.getElementById('expensePayerSelect').value;
+      const payers = {};
+      const mode = document.getElementById('splitModeSelect').value;
+      const participants = getSelectedParticipants();
+
+      if (payerMode === 'multi') {
+        let multiInputSum = 0;
+        document.querySelectorAll('#multiPayerArea input[data-payer-user]').forEach(inp => {
+          const user = inp.dataset.payerUser;
+          const val = Math.max(0, Math.round(Number(inp.value) || 0));
+          if (val > 0) {
+            payers[user] = currentCurrency === 'JPY' ? (val / twdToJpyRate) : val;
+            multiInputSum += val;
+          }
+        });
+        if (multiInputSum <= 0) {
+          showToast('請至少輸入一位付款人的墊付金額');
+          return;
+        }
+        if (inputAmt > 0 && multiInputSum !== inputAmt) {
+          showToast(`多人墊付總和（${multiInputSum}）需等於消費金額（${inputAmt}）`);
+          return;
+        }
+        if (inputAmt <= 0) {
+          amount = currentCurrency === 'JPY' ? (multiInputSum / twdToJpyRate) : multiInputSum;
+        }
+        payer = Object.keys(payers)[0];
+      } else {
+        if (amount > 0 && payer) {
+          payers[payer] = amount;
+        }
+      }
+
+      if (!title || amount <= 0) {
+        showToast('請填寫有效的消費名稱與金額');
+        return;
+      }
+      if (participants.length === 0) {
+        showToast('請至少勾選一位參與分攤的成員');
+        return;
+      }
+
+      const customValues = {};
+      if (mode === 'custom' || mode === 'shares') {
+        let totalCheck = 0;
+        document.querySelectorAll('#customSplitArea input[data-split-user]').forEach(inp => {
+          const user = inp.dataset.splitUser;
+          const rawVal = Math.max(0, Number(inp.value) || 0);
+          customValues[user] = (mode === 'custom' && currentCurrency === 'JPY')
+            ? (rawVal / twdToJpyRate)
+            : rawVal;
+          totalCheck += rawVal;
+        });
+
+        if (mode === 'custom' && Math.round(totalCheck) !== (inputAmt || Math.round(amount * (currentCurrency === 'JPY' ? twdToJpyRate : 1)))) {
+          showToast(`自訂金額總和需等於消費金額`);
+          return;
+        }
+        if (mode === 'shares' && totalCheck <= 0) {
+          showToast('份數總和必須大於 0');
+          return;
+        }
+      }
+
+      const recordData = {
+        id: editingExpenseId || ('exp_' + Date.now()),
+        title,
+        amount,
+        category,
+        createdAt,
+        payer,
+        payers,
+        splitMode: mode,
+        participants,
+        customValues
+      };
+
+      if (editingExpenseId) {
+        const idx = state.expenses.findIndex(x => x.id === editingExpenseId);
+        if (idx >= 0) state.expenses[idx] = recordData;
+        editingExpenseId = null;
+        document.getElementById('addFormCardTitle').textContent = '➕ 記一筆新消費';
+        document.getElementById('btnSubmitExpense').textContent = '✓ 儲存這筆消費';
+        document.getElementById('btnCancelEditExpense').style.display = 'none';
+      } else {
+        state.expenses.unshift(recordData);
+      }
+
+      document.getElementById('expenseTitleInput').value = '';
+      document.getElementById('expenseAmountInput').value = '';
+      if (payerMode === 'multi') {
+        renderMultiPayerInputs();
+      }
+      renderAll();
+      switchTab('expenses');
+      showToast(`✓ 已儲存「${title}」`);
+    });
+
+    document.getElementById('btnCopyLineReport').addEventListener('click', () => {
+      const box = document.getElementById('lineReportTextarea');
+      box.select();
+      box.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('📋 已複製結算報告，可直接貼回 LINE 群組！');
+      } catch {
+        showToast('請手動全選複製報告文字');
+      }
+    });
+
+    // 彈窗：成員管理
+    document.getElementById('btnCancelQuickMember').addEventListener('click', () => {
+      document.getElementById('quickMemberModal').classList.remove('open');
+    });
+
+    document.getElementById('btnConfirmQuickMember').addEventListener('click', () => {
+      const input = document.getElementById('quickMemberInput');
+      const err = document.getElementById('quickMemberErr');
+      const res = addMemberByName(input.value);
+      if (!res.ok) {
+        err.textContent = res.msg;
+        return;
+      }
+      err.textContent = '';
+      input.value = '';
+      renderAll();
+      renderModalMemberList();
+      input.focus();
+      showToast(`已新增成員「${res.name}」`);
+    });
+
+    document.getElementById('quickMemberInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btnConfirmQuickMember').click();
+      }
+    });
+
+    // 彈窗：預先儲值設定
+    document.getElementById('btnCancelDeposit').addEventListener('click', () => {
+      editingDepositId = null;
+      document.getElementById('depositModal').classList.remove('open');
+    });
+
+    document.getElementById('btnSaveDeposit').addEventListener('click', () => {
+      const from = document.getElementById('depositFromSelect').value;
+      const to = document.getElementById('depositToSelect').value;
+      const rawAmt = Math.round(Number(document.getElementById('depositAmountInput').value) || 0);
+      const amount = currentCurrency === 'JPY' ? (rawAmt / twdToJpyRate) : rawAmt;
+      const note = document.getElementById('depositNoteInput').value.trim();
+      const err = document.getElementById('depositErrText');
+
+      if (!from || !to) {
+        err.textContent = '請選擇儲值人與保管人';
+        return;
+      }
+      if (from === to) {
+        err.textContent = '儲值人與保管人不能是同一人';
+        return;
+      }
+      if (rawAmt <= 0) {
+        err.textContent = '請輸入大於 0 的預先儲值金額';
+        return;
+      }
+
+      if (!state.deposits) state.deposits = [];
+
+      if (editingDepositId) {
+        const target = state.deposits.find(d => d.id === editingDepositId);
+        if (target) {
+          target.from = from;
+          target.to = to;
+          target.amount = amount;
+          target.note = note;
+          target.createdAt = getCurrentLocalDateTimeStr();
+        }
+        editingDepositId = null;
+        document.getElementById('depositModal').classList.remove('open');
+        renderAll();
+        showToast(`✓ 已更新 ${from} 預存給 ${to} 為 ${formatMoney(amount)}`);
+        return;
+      }
+
+      const existingDep = state.deposits.find(d => d.from === from && d.to === to);
+
+      if (existingDep) {
+        existingDep.amount += amount;
+        existingDep.createdAt = getCurrentLocalDateTimeStr();
+        if (note) {
+          existingDep.note = existingDep.note ? `${existingDep.note}、${note}` : note;
+        }
+        document.getElementById('depositModal').classList.remove('open');
+        renderAll();
+        showToast(`✓ 已累積 ${from} 預存給 ${to} 至 ${formatMoney(existingDep.amount)}`);
+        return;
+      }
+
+      state.deposits.unshift({
+        id: 'dep_' + Date.now(),
+        from,
+        to,
+        amount,
+        note,
+        createdAt: getCurrentLocalDateTimeStr()
+      });
+
+      document.getElementById('depositModal').classList.remove('open');
+      renderAll();
+      showToast(`✓ 已記錄 ${from} 預先儲值 ${formatMoney(amount)} 給 ${to}`);
+    });
+
+    document.getElementById('depositAmountInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btnSaveDeposit').click();
+      }
+    });
+
+    // 彈窗：一鍵復歸（密碼 1111 完全清空所有成員與明細）
+    document.getElementById('btnResetTrigger').addEventListener('click', () => {
+      document.getElementById('resetPwdInput').value = '';
+      document.getElementById('resetErrText').textContent = '';
+      document.getElementById('resetModal').classList.add('open');
+      setTimeout(() => document.getElementById('resetPwdInput').focus(), 50);
+    });
+
+    document.getElementById('btnCancelReset').addEventListener('click', () => {
+      document.getElementById('resetModal').classList.remove('open');
+    });
+
+    function handleConfirmReset() {
+      const pwd = document.getElementById('resetPwdInput').value.trim();
+      if (pwd !== RESTORE_PASSWORD) {
+        document.getElementById('resetErrText').textContent = '密碼錯誤，請重新輸入（預設密碼：1111）';
+        return;
+      }
+      state = createEmptyState();
+      filterCategory = 'all';
+      document.getElementById('resetModal').classList.remove('open');
+      renderAll();
+      switchTab('expenses');
+      showToast('✓ 已完成一鍵復歸：所有成員與明細已完全清空');
+    }
+
+    document.getElementById('btnConfirmReset').addEventListener('click', handleConfirmReset);
+    document.getElementById('resetPwdInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleConfirmReset();
+      }
+    });
+
+    // 彈窗：修改帳本名稱
+    document.getElementById('editGroupNameTrigger').addEventListener('click', () => {
+      const inp = document.getElementById('groupNameInput');
+      inp.value = state.groupName;
+      document.getElementById('groupNameModal').classList.add('open');
+      setTimeout(() => inp.focus(), 50);
+    });
+
+    document.getElementById('btnCancelGroupName').addEventListener('click', () => {
+      document.getElementById('groupNameModal').classList.remove('open');
+    });
+
+    document.getElementById('btnSaveGroupName').addEventListener('click', () => {
+      const val = document.getElementById('groupNameInput').value.trim();
+      if (val) state.groupName = val;
+      document.getElementById('groupNameModal').classList.remove('open');
+      renderAll();
+      showToast('已更新帳本名稱');
+    });
+
+    // 點擊遮罩關閉彈窗
+    ['resetModal', 'groupNameModal', 'quickMemberModal', 'depositModal'].forEach(id => {
+      const modal = document.getElementById(id);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+    });
+
+    // 初始化
+    document.getElementById('expenseDateTimeInput').value = getCurrentLocalDateTimeStr();
+    renderAll();
+    fetchLiveTwdToJpyRate(false);
+  </script>
+</body>
+</html>
