@@ -56,11 +56,11 @@
     <div class="max-w-3xl mx-auto px-4 py-3">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-xl shadow-inner shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-xl shadow-inner">
             🌊
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center gap-2">
               <h1 class="font-extrabold text-base sm:text-lg tracking-tight truncate">LINE 群組快分帳</h1>
               <span id="liffStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/20 text-sky-50 border border-white/25 whitespace-nowrap">
                 LIFF 連線中...
@@ -72,8 +72,8 @@
 
         <div class="flex items-center gap-1.5 shrink-0">
           <!-- 雲端同步按鈕 -->
-          <button type="button" id="btnSyncCloud" title="從雲端試算表同步最新紀錄"
-            class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-1.5 rounded-full border border-white/30 active:scale-95 transition whitespace-nowrap">
+          <button type="button" id="btnSyncCloud" title="從雲端拉取最新帳本"
+            class="bg-white/20 hover:bg-white/30 backdrop-blur border border-white/30 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-full active:scale-95 transition">
             ↻ 同步
           </button>
 
@@ -86,7 +86,7 @@
 
           <!-- 新增成員 -->
           <button type="button" id="btnOpenQuickMember"
-            class="bg-white text-sky-700 hover:bg-sky-50 font-bold text-xs px-3 py-1.5 rounded-full shadow-sm active:scale-95 transition flex items-center gap-1 whitespace-nowrap">
+            class="bg-white text-sky-700 hover:bg-sky-50 font-bold text-xs px-3 py-1.5 rounded-full shadow-sm active:scale-95 transition flex items-center gap-1">
             <span>+ 成員</span>
           </button>
         </div>
@@ -147,9 +147,9 @@
     <!-- ===== 新增 / 編輯消費表單 ===== -->
     <section id="tab-add" class="tab-panel hidden fade-in">
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-sky-100 shadow-sm">
-        <!-- 標題置中對齊，編輯時右側顯示取消按鈕 -->
+        <!-- 標題置中 -->
         <div class="relative flex items-center justify-center mb-4">
-          <h2 id="formTitle" class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center justify-center gap-2 text-center">
+          <h2 id="formTitle" class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2 text-center">
             <span>➕</span> 記一筆新消費
           </h2>
           <button type="button" id="btnCancelEdit" class="hidden absolute right-0 text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 px-3 py-1 rounded-full">
@@ -434,7 +434,7 @@
   </div>
 
   <!-- Toast 訊息提示 -->
-  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-slate-900/90 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg transition"></div>
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-slate-900/90 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg transition max-w-[90vw] text-center"></div>
 
   <script>
     // =========================================================================
@@ -442,7 +442,7 @@
     // =========================================================================
     const LIFF_ID = '2013230735-uArCg0wJ';
     // 👇 請貼上你的 Google Apps Script 網頁應用程式網址（結尾為 /exec）
-    const GAS_API_URL = 'https://script.google.com/macros/s/請替換成你的部署ID/exec';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyox2AdxlRUTCiJJ6hLoQ05MBrqEVbH467YVgMJwgoE52eeti4pMfvyh7C0AVcXVYNM/exec';
 
     // =========================================================================
     //  全域狀態（乾淨無範本版）
@@ -493,12 +493,34 @@
       }
     }
 
-    function isGasApiReady() {
-      return GAS_API_URL && GAS_API_URL.startsWith('https://script.google.com/') && !GAS_API_URL.includes('請替換成');
+    function isGasConfigured() {
+      return GAS_API_URL && GAS_API_URL.startsWith('https://') && !GAS_API_URL.includes('請替換成');
     }
 
-    async function loadFromCloud(showMessage = false) {
-      if (!isGasApiReady()) return;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('本機儲存失敗', e);
+      }
+
+      if (isGasConfigured()) {
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save',
+            stateJson: JSON.stringify(state)
+          })
+        }).catch((err) => console.warn('雲端同步失敗', err));
+      }
+    }
+
+    async function loadFromCloud(showMsg = false) {
+      if (!isGasConfigured()) {
+        if (showMsg) showToast('尚未設定 GAS_API_URL，目前使用本機資料');
+        return;
+      }
       try {
         const res = await fetch(`${GAS_API_URL}?action=load`);
         const data = await res.json();
@@ -511,67 +533,55 @@
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
-          if (showMessage) showToast('已同步最新雲端帳本！');
+          if (showMsg) showToast('已從雲端同步最新帳本！');
         }
-      } catch (err) {
-        if (showMessage) showToast('雲端同步失敗，請稍後再試');
-      }
-    }
-
-    async function saveToCloud() {
-      if (!isGasApiReady()) return;
-      try {
-        await fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'save',
-            stateJson: JSON.stringify(state)
-          })
-        });
-      } catch (err) {
-        console.warn('雲端儲存失敗', err);
-      }
-    }
-
-    async function notifyGroupExpense(messageText) {
-      if (!isGasApiReady()) return;
-      try {
-        await fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'notify',
-            messageText
-          })
-        });
-      } catch (err) {
-        console.warn('群組推播失敗', err);
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        console.warn('儲存失敗', e);
+        console.warn('讀取雲端資料失敗', e);
+        if (showMsg) showToast('雲端同步失敗，請確認網路或網址');
       }
-      saveToCloud();
+    }
+
+    function notifyGroupNewExpense(record) {
+      if (!isGasConfigured()) return;
+      const payerNames = (record.payers || []).map((p) => getMemberById(p.memberId).name).join('、');
+      const partNames = (record.participants || []).map((id) => getMemberById(id).name).join('、');
+      const prefix = record.currency === 'JPY' ? '¥' : 'NT$';
+      const msg = [
+        `🌊【新消費通知】`,
+        `項目：${record.title}`,
+        `金額：${prefix}${Math.round(record.amount).toLocaleString()}`,
+        `先付：${payerNames}`,
+        `分攤：${partNames}`,
+        `時間：${formatDisplayDateTime(record.datetime)}`
+      ].join('\n');
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'notify',
+          messageText: msg
+        })
+      }).catch((err) => console.warn('推播通知失敗', err));
     }
 
     // =========================================================================
-    //  LINE LIFF 初始化（自動抓取使用者 LINE 暱稱並加入雲端共用名單）
+    //  LINE LIFF 自動登入與抓取暱稱
     // =========================================================================
     async function initLiff() {
       const badge = document.getElementById('liffStatusBadge');
       if (typeof liff === 'undefined') {
-        if (badge) badge.textContent = 'LIFF 未載入';
+        if (badge) badge.textContent = '離線模式';
         return;
       }
       try {
         await liff.init({ liffId: LIFF_ID });
         if (!liff.isLoggedIn()) {
-          if (badge) badge.textContent = '未登入 LINE';
+          if (badge) {
+            badge.textContent = '點此登入 LINE';
+            badge.classList.add('cursor-pointer', 'hover:bg-white/30', 'underline');
+            badge.onclick = () => liff.login();
+          }
           if (liff.isInClient()) {
             showToast('正在連線 LINE 帳號...');
             liff.login();
@@ -580,24 +590,27 @@
         }
         const profile = await liff.getProfile();
         if (profile && profile.displayName) {
-          if (badge) badge.textContent = `LINE：${profile.displayName}`;
-          const exists = state.members.some((m) => m.name === profile.displayName || m.lineUserId === profile.userId);
+          if (badge) {
+            badge.textContent = `LINE：${profile.displayName}`;
+            badge.onclick = null;
+            badge.classList.remove('cursor-pointer', 'underline');
+          }
+          const exists = state.members.some((m) => m.name === profile.displayName);
           if (!exists) {
             state.members.push({
-              id: `m_${profile.userId || Date.now()}`,
-              lineUserId: profile.userId || '',
+              id: `m_${Date.now()}`,
               name: profile.displayName,
               color: AVATAR_COLORS[state.members.length % AVATAR_COLORS.length]
             });
             saveState();
             renderAll();
-            showToast(`歡迎 ${profile.displayName}，已自動加入群組成員！`);
+            showToast(`歡迎 ${profile.displayName}！已自動加入成員`);
           }
         }
       } catch (err) {
-        const errMsg = (err && (err.message || err.code)) ? (err.message || err.code) : String(err);
+        console.warn('LIFF 初始化失敗', err);
         if (badge) badge.textContent = 'LIFF 錯誤';
-        showToast(`LIFF 失敗：${errMsg}`);
+        showToast('LIFF 失敗：' + (err && err.message ? err.message : String(err)));
       }
     }
 
@@ -658,7 +671,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
     // =========================================================================
@@ -708,7 +721,6 @@
           if (map[pid]) map[pid].spent += amt;
         });
 
-        // 公費與代墊皆計入付款人的個人儲值池加項
         if ((exp.payType === 'advance' || exp.payType === 'public') && Array.isArray(exp.payers)) {
           exp.payers.forEach((p) => {
             if (map[p.memberId]) {
@@ -1163,7 +1175,6 @@
     }
 
     function renderSettleTab() {
-      // 1. 個人儲值抵銷明細
       const depBox = document.getElementById('depositSummaryContainer');
       const summaries = calculateDepositSummaries();
       if (depBox) {
@@ -1200,7 +1211,6 @@
         }
       }
 
-      // 2. 兩兩互抵結算
       const transfers = calculatePairwiseTransfers();
       const filtered = currentViewMemberId === 'all'
         ? transfers
@@ -1239,7 +1249,6 @@
         }
       }
 
-      // 3. LINE 結算文字報告
       const ta = document.getElementById('reportTextarea');
       if (ta) {
         const lines = [`🌊【LINE 群組快分帳結算報告】`];
@@ -1264,7 +1273,6 @@
       }
     }
 
-    // 渲染 LINE明細（精簡版：僅列出消費項目與金額）
     function renderDetailTab() {
       const ta = document.getElementById('detailTextarea');
       if (!ta) return;
@@ -1445,12 +1453,7 @@
         } else {
           state.expenses.unshift(record);
           showToast('已新增消費紀錄');
-          // 推播通知到 LINE 群組
-          const payerText = payers.map((p) => getMemberById(p.memberId).name).join('、');
-          const partText = participants.map((id) => getMemberById(id).name).join('、');
-          const unit = state.currency === 'JPY' ? '¥' : 'NT$';
-          const msg = `💰 新增消費通知\n項目：${title}\n金額：${unit}${Math.round(amount).toLocaleString()}\n先付：${payerText}\n分攤：${partText}`;
-          notifyGroupExpense(msg);
+          notifyGroupNewExpense(record);
         }
 
         saveState();
@@ -1547,12 +1550,12 @@
     }
 
     // 啟動初始化
-    window.addEventListener('DOMContentLoaded', async () => {
+    window.addEventListener('DOMContentLoaded', () => {
       const dt = document.getElementById('expenseDateTime');
       if (dt) dt.value = getCurrentLocalDateTimeStr();
       bindEvents();
       renderAll();
-      await loadFromCloud(false);
+      loadFromCloud(false);
       initLiff();
     });
   </script>
