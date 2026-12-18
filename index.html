@@ -514,10 +514,7 @@
           if (showMessage) showToast('已同步最新雲端帳本！');
         }
       } catch (err) {
-        console.error('LIFF init error:', err);
-        const errMsg = (err && (err.message || err.code)) ? String(err.message || err.code) : '未知錯誤';
-        if (badge) badge.textContent = 'LIFF 錯誤';
-        showToast(`LIFF 失敗：${errMsg}`);
+        if (showMessage) showToast('雲端同步失敗，請稍後再試');
       }
     }
 
@@ -598,8 +595,9 @@
           }
         }
       } catch (err) {
-        if (badge) badge.textContent = 'LIFF 未連線';
-        showToast('LIFF 連線失敗：請從 LINE 連結開啟');
+        const errMsg = (err && (err.message || err.code)) ? (err.message || err.code) : String(err);
+        if (badge) badge.textContent = 'LIFF 錯誤';
+        showToast(`LIFF 失敗：${errMsg}`);
       }
     }
 
