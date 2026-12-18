@@ -62,9 +62,9 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="font-extrabold text-base sm:text-lg tracking-tight truncate">LINE 群組快分帳</h1>
-              <span id="liffStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/20 text-sky-50 border border-white/25 whitespace-nowrap">
+              <button type="button" id="liffStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/20 text-sky-50 border border-white/25 whitespace-nowrap active:scale-95 transition">
                 LIFF 連線中...
-              </span>
+              </button>
             </div>
             <p class="text-[11px] text-sky-100 truncate">海洋藍版・兩兩互抵・個人儲值池</p>
           </div>
@@ -72,9 +72,10 @@
 
         <div class="flex items-center gap-1.5 shrink-0">
           <!-- 雲端同步按鈕 -->
-          <button type="button" id="btnSyncCloud" title="從雲端拉取最新帳本"
-            class="bg-white/20 hover:bg-white/30 backdrop-blur border border-white/30 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-full active:scale-95 transition">
-            ↻ 同步
+          <button type="button" id="btnSyncCloud" title="同步最新帳本"
+            class="bg-white/20 hover:bg-white/30 backdrop-blur border border-white/30 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-full flex items-center gap-1 active:scale-95 transition">
+            <span>↻</span>
+            <span class="hidden sm:inline">同步</span>
           </button>
 
           <!-- 幣值切換 -->
@@ -147,9 +148,8 @@
     <!-- ===== 新增 / 編輯消費表單 ===== -->
     <section id="tab-add" class="tab-panel hidden fade-in">
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-sky-100 shadow-sm">
-        <!-- 標題置中 -->
         <div class="relative flex items-center justify-center mb-4">
-          <h2 id="formTitle" class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2 text-center">
+          <h2 id="formTitle" class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center justify-center gap-2 text-center">
             <span>➕</span> 記一筆新消費
           </h2>
           <button type="button" id="btnCancelEdit" class="hidden absolute right-0 text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 px-3 py-1 rounded-full">
@@ -580,11 +580,14 @@
           if (badge) {
             badge.textContent = '點此登入 LINE';
             badge.classList.add('cursor-pointer', 'hover:bg-white/30', 'underline');
-            badge.onclick = () => liff.login();
+            badge.onclick = () => {
+              showToast('正在跳轉 LINE 登入...');
+              liff.login({ redirectUri: window.location.href });
+            };
           }
           if (liff.isInClient()) {
             showToast('正在連線 LINE 帳號...');
-            liff.login();
+            liff.login({ redirectUri: window.location.href });
           }
           return;
         }
