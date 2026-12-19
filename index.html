@@ -434,7 +434,7 @@
   </div>
 
   <!-- Toast 訊息提示 -->
-  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-slate-900/90 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg transition max-w-[90vw] text-center"></div>
+  <div id="toast" class="hidden fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 z-[60] bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg transition max-w-[90vw] text-center"></div>
 
   <script>
     // =========================================================================
@@ -466,6 +466,173 @@
     let editingExpenseId = null;
     let editingDepositId = null;
     let liveTwdToJpyRate = 4.65;
+
+    // =========================================================================
+    //  常用輔助函式（時間、金額、成員、Toast、LIFF 初始化）
+    // =========================================================================
+    function getCurrentLocalDateTimeStr() {
+      const d = new Date();
+      const pad = (x) => String(x).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatDisplayDateTime(str) {
+      if (!str) return '';
+      return str.replace('T', ' ').replace(/-/g, '/');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function getMemberById(id) {
+      return state.members.find((m) => m.id === id) || { id, name: '未知成員', color: '#94a3b8' };
+    }
+
+    function renderAvatar(member, sizeClass = 'w-6 h-6 text-[10px]') {
+      const m = member || { name: '?', color: '#94a3b8' };
+      const initial = escapeHtml((m.name || '?').slice(0, 1));
+      return `<span class="${sizeClass} rounded-full text-white font-bold inline-flex items-center justify-center shrink-0" style="background:${m.color || '#0ea5e9'}">${initial}</span>`;
+    }
+
+    function toCurrentCurrency(amount, fromCurrency = 'TWD') {
+      const val = Number(amount) || 0;
+      if (fromCurrency === state.currency) return val;
+      if (fromCurrency === 'TWD' && state.currency === 'JPY') return val * liveTwdToJpyRate;
+      if (fromCurrency === 'JPY' && state.currency === 'TWD') return val / liveTwdToJpyRate;
+      return val;
+    }
+
+    function formatMoney(amount, fromCurrency = 'TWD') {
+      const converted = Math.round(toCurrentCurrency(amount, fromCurrency));
+      return formatMoneyNoConvert(converted);
+    }
+
+    function formatMoneyNoConvert(amount) {
+      const n = Math.round(Number(amount) || 0);
+      const prefix = state.currency === 'JPY' ? '¥' : 'NT$';
+      return `${prefix}${n.toLocaleString()}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function calculateExpenseShares(exp) {
+      const shares = {};
+      const participants = Array.isArray(exp.participants) ? exp.participants : [];
+      if (participants.length === 0) return shares;
+
+      if (exp.splitMode === 'custom' && exp.customShares) {
+        participants.forEach((id) => {
+          shares[id] = Math.round(toCurrentCurrency(exp.customShares[id] || 0, exp.currency || 'TWD'));
+        });
+        return shares;
+      }
+
+      const totalConverted = Math.round(toCurrentCurrency(exp.amount, exp.currency || 'TWD'));
+      const base = Math.floor(totalConverted / participants.length);
+      let rem = totalConverted - base * participants.length;
+      const firstPayerId = exp.payers?.[0]?.memberId;
+
+      participants.forEach((id) => {
+        shares[id] = base;
+      });
+      if (rem > 0) {
+        const targetId = participants.includes(firstPayerId) ? firstPayerId : participants[0];
+        shares[targetId] += rem;
+      }
+      return shares;
+    }
+
+    function calculateDepositSummaries() {
+      const map = {};
+      state.deposits.forEach((d) => {
+        if (!map[d.memberId]) {
+          map[d.memberId] = { memberId: d.memberId, deposited: 0, advanced: 0, spent: 0, remain: 0 };
+        }
+        map[d.memberId].deposited += Math.round(toCurrentCurrency(d.amount, d.currency || 'TWD'));
+      });
+
+      state.expenses.forEach((exp) => {
+        const shares = calculateExpenseShares(exp);
+        Object.entries(shares).forEach(([id, amt]) => {
+          if (map[id]) map[id].spent += amt;
+        });
+        (exp.payers || []).forEach((p) => {
+          if (map[p.memberId] && exp.payType === 'advance') {
+            map[p.memberId].advanced += Math.round(toCurrentCurrency(p.amount, exp.currency || 'TWD'));
+          }
+        });
+      });
+
+      return Object.values(map).map((s) => ({
+        ...s,
+        remain: s.deposited + s.advanced - s.spent
+      }));
+    }
+
+    async function initLiff() {
+      const badge = document.getElementById('liffStatusBadge');
+      try {
+        if (typeof liff === 'undefined') {
+          if (badge) badge.textContent = 'LIFF 未載入';
+          return;
+        }
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) {
+          if (badge) {
+            badge.textContent = '點此登入 LINE';
+            badge.classList.add('cursor-pointer', 'hover:bg-white/30', 'underline');
+            badge.onclick = () => {
+              showToast('正在跳轉 LINE 登入...');
+              liff.login({ redirectUri: window.location.href });
+            };
+          }
+          if (liff.isInClient()) {
+            showToast('正在連線 LINE 帳號...');
+            liff.login({ redirectUri: window.location.href });
+          }
+          return;
+        }
+        const profile = await liff.getProfile();
+        if (badge && profile && profile.displayName) {
+          badge.textContent = `LINE：${profile.displayName}`;
+          badge.classList.remove('underline', 'cursor-pointer');
+          badge.onclick = null;
+          // 若成員清單中尚未有此人，自動加入
+          if (!state.members.some((m) => m.name === profile.displayName)) {
+            state.members.push({
+              id: `m_${Date.now()}`,
+              name: profile.displayName,
+              color: AVATAR_COLORS[state.members.length % AVATAR_COLORS.length]
+            });
+            saveState();
+            renderAll();
+            showToast(`歡迎 ${profile.displayName} 加入群組！`);
+          }
+        }
+      } catch (err) {
+        console.error('LIFF init error', err);
+        const msg = (err && (err.message || err.code)) ? (err.message || err.code) : String(err);
+        if (badge) badge.textContent = 'LIFF 錯誤';
+        showToast(`LIFF 失敗：${msg}`);
+      }
+    }
 
     function getDefaultState() {
       return {
@@ -542,7 +709,10 @@
     }
 
     function notifyGroupNewExpense(record) {
-      if (!isGasConfigured()) return;
+      if (!isGasConfigured()) {
+        showToast('已新增消費（尚未設定 GAS_API_URL，未推播）');
+        return;
+      }
       const payerNames = (record.payers || []).map((p) => getMemberById(p.memberId).name).join('、');
       const partNames = (record.participants || []).map((id) => getMemberById(id).name).join('、');
       const prefix = record.currency === 'JPY' ? '¥' : 'NT$';
@@ -562,184 +732,18 @@
           action: 'notify',
           messageText: msg
         })
-      }).catch((err) => console.warn('推播通知失敗', err));
-    }
-
-    // =========================================================================
-    //  LINE LIFF 自動登入與抓取暱稱
-    // =========================================================================
-    async function initLiff() {
-      const badge = document.getElementById('liffStatusBadge');
-      if (typeof liff === 'undefined') {
-        if (badge) badge.textContent = '離線模式';
-        return;
-      }
-      try {
-        await liff.init({ liffId: LIFF_ID });
-        if (!liff.isLoggedIn()) {
-          if (badge) {
-            badge.textContent = '點此登入 LINE';
-            badge.classList.add('cursor-pointer', 'hover:bg-white/30', 'underline');
-            badge.onclick = () => {
-              showToast('正在跳轉 LINE 登入...');
-              liff.login({ redirectUri: window.location.href });
-            };
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data && data.ok) {
+            showToast('✓ 已新增消費並推播至 LINE 群組！');
+          } else {
+            showToast('已新增，但群組推播失敗：' + (data && data.error ? data.error : '請檢查後端設定'));
           }
-          if (liff.isInClient()) {
-            showToast('正在連線 LINE 帳號...');
-            liff.login({ redirectUri: window.location.href });
-          }
-          return;
-        }
-        const profile = await liff.getProfile();
-        if (profile && profile.displayName) {
-          if (badge) {
-            badge.textContent = `LINE：${profile.displayName}`;
-            badge.onclick = null;
-            badge.classList.remove('cursor-pointer', 'underline');
-          }
-          const exists = state.members.some((m) => m.name === profile.displayName);
-          if (!exists) {
-            state.members.push({
-              id: `m_${Date.now()}`,
-              name: profile.displayName,
-              color: AVATAR_COLORS[state.members.length % AVATAR_COLORS.length]
-            });
-            saveState();
-            renderAll();
-            showToast(`歡迎 ${profile.displayName}！已自動加入成員`);
-          }
-        }
-      } catch (err) {
-        console.warn('LIFF 初始化失敗', err);
-        if (badge) badge.textContent = 'LIFF 錯誤';
-        showToast('LIFF 失敗：' + (err && err.message ? err.message : String(err)));
-      }
-    }
-
-    // =========================================================================
-    //  共用工具函式
-    // =========================================================================
-    function getCurrentLocalDateTimeStr() {
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-    }
-
-    function formatDisplayDateTime(dtStr) {
-      if (!dtStr) return '';
-      return dtStr.replace('T', ' ').slice(0, 16);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      })[m]);
-    }
-
-    function getMemberById(id) {
-      return state.members.find((m) => m.id === id) || { id, name: '未知', color: '#94a3b8' };
-    }
-
-    function renderAvatar(member, sizeClass = 'w-6 h-6 text-[11px]') {
-      const ch = escapeHtml((member.name || '?').slice(0, 1));
-      return `<span class="inline-flex items-center justify-center rounded-full text-white font-bold shrink-0 ${sizeClass}" style="background-color:${member.color}">${ch}</span>`;
-    }
-
-    function toCurrentCurrency(amount, sourceCurrency = 'TWD') {
-      const num = Number(amount) || 0;
-      if (sourceCurrency === state.currency) return num;
-      if (sourceCurrency === 'TWD' && state.currency === 'JPY') return num * liveTwdToJpyRate;
-      if (sourceCurrency === 'JPY' && state.currency === 'TWD') return num / liveTwdToJpyRate;
-      return num;
-    }
-
-    function formatMoney(amount, sourceCurrency = state.currency) {
-      const converted = toCurrentCurrency(amount, sourceCurrency);
-      const rounded = Math.round(converted);
-      const prefix = state.currency === 'JPY' ? '¥' : '$';
-      return `${prefix}${rounded.toLocaleString('en-US')}`;
-    }
-
-    function formatMoneyNoConvert(amount) {
-      const rounded = Math.round(Number(amount) || 0);
-      const prefix = state.currency === 'JPY' ? '¥' : '$';
-      return `${prefix}${rounded.toLocaleString('en-US')}`;
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
-    }
-
-    // =========================================================================
-    //  核心分帳計算（直觀整數均分＋餘數給墊付者）
-    // =========================================================================
-    function calculateExpenseShares(exp) {
-      const total = Math.round(toCurrentCurrency(exp.amount, exp.currency || 'TWD'));
-      const participants = Array.isArray(exp.participants) ? exp.participants : [];
-      const shares = {};
-      if (participants.length === 0) return shares;
-
-      if (exp.splitMode === 'custom' && exp.customShares) {
-        participants.forEach((pid) => {
-          shares[pid] = Math.round(toCurrentCurrency(exp.customShares[pid] || 0, exp.currency || 'TWD'));
-        });
-        return shares;
-      }
-
-      const base = Math.floor(total / participants.length);
-      let remainder = total - base * participants.length;
-      const firstPayerId = exp.payers && exp.payers.length > 0 ? exp.payers[0].memberId : participants[0];
-      const remainderTarget = participants.includes(firstPayerId) ? firstPayerId : participants[0];
-
-      participants.forEach((pid) => {
-        shares[pid] = base;
-      });
-      if (remainder > 0 && remainderTarget) {
-        shares[remainderTarget] += remainder;
-      }
-      return shares;
-    }
-
-    function calculateDepositSummaries() {
-      const map = {};
-      state.members.forEach((m) => {
-        map[m.id] = { memberId: m.id, deposited: 0, advanced: 0, spent: 0, remain: 0 };
-      });
-
-      state.deposits.forEach((dep) => {
-        if (!map[dep.memberId]) return;
-        map[dep.memberId].deposited += Math.round(toCurrentCurrency(dep.amount, dep.currency || 'TWD'));
-      });
-
-      state.expenses.forEach((exp) => {
-        const shares = calculateExpenseShares(exp);
-        Object.entries(shares).forEach(([pid, amt]) => {
-          if (map[pid]) map[pid].spent += amt;
-        });
-
-        if ((exp.payType === 'advance' || exp.payType === 'public') && Array.isArray(exp.payers)) {
-          exp.payers.forEach((p) => {
-            if (map[p.memberId]) {
-              map[p.memberId].advanced += Math.round(toCurrentCurrency(p.amount, exp.currency || 'TWD'));
-            }
-          });
-        }
-      });
-
-      return state.deposits
-        .map((d) => d.memberId)
-        .filter((id, idx, arr) => arr.indexOf(id) === idx && map[id])
-        .map((id) => {
-          const item = map[id];
-          item.remain = item.deposited + item.advanced - item.spent;
-          return item;
+        })
+        .catch((err) => {
+          console.warn('推播通知失敗', err);
+          showToast('已新增，但推播連線失敗');
         });
     }
 
