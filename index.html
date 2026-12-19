@@ -671,41 +671,60 @@
         console.warn('本機儲存失敗', e);
       }
 
-      if (isGasConfigured()) {
-        fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'save',
-            stateJson: JSON.stringify(state)
-          })
-        }).catch((err) => console.warn('雲端同步失敗', err));
-      }
+      if (!isGasConfigured()) return Promise.resolve({ ok: true, localOnly: true });
+
+      return fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'save',
+          stateJson: JSON.stringify(state)
+        })
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (!data || !data.ok) {
+            console.warn('雲端儲存回傳異常', data);
+            showToast('⚠️ 雲端存檔失敗：' + (data && data.error ? data.error : '請稍後再試'));
+          }
+          return data;
+        })
+        .catch((err) => {
+          console.warn('雲端同步失敗', err);
+          showToast('⚠️ 雲端連線失敗，資料僅暫存於本機');
+          return { ok: false, error: String(err) };
+        });
     }
 
-    async function loadFromCloud(showMsg = false) {
+    function loadFromCloud(showFeedback = false) {
       if (!isGasConfigured()) {
-        if (showMsg) showToast('尚未設定 GAS_API_URL，目前使用本機資料');
-        return;
+        if (showFeedback) showToast('尚未設定 GAS_API_URL，僅使用本機資料');
+        return Promise.resolve();
       }
-      try {
-        const res = await fetch(`${GAS_API_URL}?action=load`);
-        const data = await res.json();
-        if (data && Array.isArray(data.members)) {
-          state = {
-            currency: data.currency || 'TWD',
-            members: data.members,
-            expenses: Array.isArray(data.expenses) ? data.expenses : [],
-            deposits: Array.isArray(data.deposits) ? data.deposits : []
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          renderAll();
-          if (showMsg) showToast('已從雲端同步最新帳本！');
-        }
-      } catch (e) {
-        console.warn('讀取雲端資料失敗', e);
-        if (showMsg) showToast('雲端同步失敗，請確認網路或網址');
-      }
+      if (showFeedback) showToast('正在從雲端同步最新帳本...');
+      return fetch(`${GAS_API_URL}?action=load`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data && Array.isArray(data.members)) {
+            state = {
+              currency: data.currency || 'TWD',
+              members: data.members,
+              expenses: Array.isArray(data.expenses) ? data.expenses : [],
+              deposits: Array.isArray(data.deposits) ? data.deposits : []
+            };
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+            renderAll();
+            if (showFeedback) showToast('✓ 已同步最新雲端帳本！');
+          } else if (showFeedback) {
+            showToast('雲端尚無資料或格式異常');
+          }
+        })
+        .catch((err) => {
+          console.warn('雲端讀取失敗', err);
+          if (showFeedback) showToast('⚠️ 雲端讀取失敗，請稍後再試');
+        });
     }
 
     function notifyGroupNewExpense(record) {
@@ -713,24 +732,29 @@
         showToast('已新增消費（尚未設定 GAS_API_URL，未推播）');
         return;
       }
-      const payerNames = (record.payers || []).map((p) => getMemberById(p.memberId).name).join('、');
-      const partNames = (record.participants || []).map((id) => getMemberById(id).name).join('、');
+      const typeLabel = record.payType === 'advance' ? '代墊' : record.payType === 'personal' ? '個人' : '公費';
       const prefix = record.currency === 'JPY' ? '¥' : 'NT$';
-      const msg = [
-        `🌊【新消費通知】`,
-        `項目：${record.title}`,
+      const payersText = (record.payers || [])
+        .map((p) => `${getMemberById(p.memberId).name} ${prefix}${Math.round(p.amount).toLocaleString()}`)
+        .join('、');
+      const partText = (record.participants || [])
+        .map((id) => getMemberById(id).name)
+        .join('、');
+      const msgLines = [
+        `🧾【新消費通知】`,
+        `項目：${record.title}（${typeLabel}）`,
         `金額：${prefix}${Math.round(record.amount).toLocaleString()}`,
-        `先付：${payerNames}`,
-        `分攤：${partNames}`,
+        `先付：${payersText}`,
+        `分攤：${partText}`,
         `時間：${formatDisplayDateTime(record.datetime)}`
-      ].join('\n');
+      ];
 
       fetch(GAS_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'notify',
-          messageText: msg
+          messageText: msgLines.join('\n')
         })
       })
         .then((res) => res.json())
@@ -742,8 +766,8 @@
           }
         })
         .catch((err) => {
-          console.warn('推播通知失敗', err);
-          showToast('已新增，但推播連線失敗');
+          console.warn('消費推播通知失敗', err);
+          showToast('已新增消費，但推播連線失敗');
         });
     }
 
@@ -1530,7 +1554,7 @@
       document.getElementById('btnOpenDepositModal')?.addEventListener('click', () => openDepositModal(null));
       document.getElementById('btnCloseDepositModal')?.addEventListener('click', () => document.getElementById('depositModal')?.classList.add('hidden'));
       document.getElementById('btnCancelDeposit')?.addEventListener('click', () => document.getElementById('depositModal')?.classList.add('hidden'));
-      document.getElementById('btnSaveDeposit')?.addEventListener('click', () => {
+      document.getElementById('btnSaveDeposit')?.addEventListener('click', async () => {
         const memberId = document.getElementById('depositMember').value;
         const amount = Number(document.getElementById('depositAmount').value) || 0;
         const note = document.getElementById('depositNote').value.trim();
@@ -1538,6 +1562,7 @@
           showToast('請輸入大於 0 的儲值金額');
           return;
         }
+        let newDepRecord = null;
         if (editingDepositId) {
           const idx = state.deposits.findIndex((d) => d.id === editingDepositId);
           if (idx !== -1) {
@@ -1545,7 +1570,7 @@
           }
           showToast('已更新儲值紀錄');
         } else {
-          const depRecord = {
+          newDepRecord = {
             id: `d_${Date.now()}`,
             memberId,
             amount,
@@ -1553,14 +1578,17 @@
             note,
             datetime: getCurrentLocalDateTimeStr()
           };
-          state.deposits.unshift(depRecord);
-          showToast('已完成個人儲值');
-          notifyGroupNewDeposit(depRecord);
+          state.deposits.unshift(newDepRecord);
+          showToast('正在儲存並同步雲端...');
         }
         editingDepositId = null;
-        saveState();
         document.getElementById('depositModal')?.classList.add('hidden');
         renderAll();
+        // 先確保寫入雲端 Google Sheets 完成，再送出 LINE 群組推播
+        await saveState();
+        if (newDepRecord) {
+          notifyGroupNewDeposit(newDepRecord);
+        }
       });
 
       // 複製報告 & 複製明細
