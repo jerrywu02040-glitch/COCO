@@ -747,6 +747,45 @@
         });
     }
 
+    function notifyGroupNewDeposit(record) {
+      if (!isGasConfigured()) {
+        showToast('已完成儲值（尚未設定 GAS_API_URL，未推播）');
+        return;
+      }
+      const memberName = getMemberById(record.memberId).name;
+      const prefix = record.currency === 'JPY' ? '¥' : 'NT$';
+      const msgLines = [
+        `💰【新儲值通知】`,
+        `成員：${memberName}`,
+        `金額：${prefix}${Math.round(record.amount).toLocaleString()}`,
+        `時間：${formatDisplayDateTime(record.datetime)}`
+      ];
+      if (record.note) {
+        msgLines.splice(3, 0, `備註：${record.note}`);
+      }
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'notify',
+          messageText: msgLines.join('\n')
+        })
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data && data.ok) {
+            showToast('✓ 已完成儲值並推播至 LINE 群組！');
+          } else {
+            showToast('已完成儲值，但群組推播失敗：' + (data && data.error ? data.error : '請檢查後端設定'));
+          }
+        })
+        .catch((err) => {
+          console.warn('儲值推播通知失敗', err);
+          showToast('已完成儲值，但推播連線失敗');
+        });
+    }
+
     function calculatePairwiseTransfers() {
       const depositSummaries = calculateDepositSummaries();
       const hasPositiveDepositSet = new Set(
@@ -1506,15 +1545,17 @@
           }
           showToast('已更新儲值紀錄');
         } else {
-          state.deposits.unshift({
+          const depRecord = {
             id: `d_${Date.now()}`,
             memberId,
             amount,
             currency: state.currency,
             note,
             datetime: getCurrentLocalDateTimeStr()
-          });
+          };
+          state.deposits.unshift(depRecord);
           showToast('已完成個人儲值');
+          notifyGroupNewDeposit(depRecord);
         }
         editingDepositId = null;
         saveState();
